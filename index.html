@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alertify — SafeSOS</title>
+<meta name="theme-color" content="#07090D"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275%27%20fill%3D%27%2307090D%27%2F%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23A3E635%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20transform%3D%27translate%283%203%29%20scale%28.75%29%27%3E%3Cpath%20d%3D%27M12%203l8%203v6c0%205-3.5%208-8%209-4.5-1-8-4-8-9V6z%27%2F%3E%3Cpath%20d%3D%27M8.5%2012l2.5%202.5%204.5-5%27%2F%3E%3C/g%3E%3C/svg%3E"><link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275%27%20fill%3D%27%2307090D%27%2F%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23A3E635%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20transform%3D%27translate%283%203%29%20scale%28.75%29%27%3E%3Cpath%20d%3D%27M12%203l8%203v6c0%205-3.5%208-8%209-4.5-1-8-4-8-9V6z%27%2F%3E%3Cpath%3D%27M8.5%2012l2.5%202.5%204.5-5%27%2F%3E%3C/g%3E%3C/svg%3E"><link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Alertify%20%E2%80%94%20SafeSOS%22%2C%22short_name%22%3A%22Alertify%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2307090D%22%2C%22theme_color%22%3A%22%2307090D%22%7D">
+<style>
+:root{
+  --bg:#07090D;--sf:#0E131B;--sf2:#151C27;--tx:#F4F7F5;--mu:#9AA6B2;
+  --chrome:rgba(226,232,240,.22);--ln:rgba(148,163,184,.18);--ln2:rgba(203,213,225,.32);
+  --lime:#A3E635;--dew:#FACC15;--ink:#07090D;
+  --g:#22C55E;--gs:rgba(163,230,53,.14);--y:#FACC15;--ys:rgba(250,204,21,.15);
+  --o:#FB923C;--r:#EF4444;--rs:rgba(239,68,68,.16);--h:#64748B;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --sh:inset 0 1px 0 var(--chrome),0 14px 34px -16px rgba(0,0,0,.78)
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 460px at 12% -8%,rgba(163,230,53,.15),transparent 58%),radial-gradient(760px 420px at 92% 4%,rgba(250,204,21,.11),transparent 55%),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px),var(--bg);color:var(--tx);font:14.5px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-wrap:anywhere;overflow-x:clip}
+body.g2{background:#fff;background-image:none;color:#0F172A;font-family:var(--mono);font-size:14px}
+body.g2 header{background:#000;border-bottom:2px solid #000}
+body.g2 header::before,body.g2 .sub,body.g2 .logo::after,body.g2 .ic.deco{display:none}
+body.g2 .navwrap{background:#fff;border-bottom:2px solid #000}
+body.g2 nav button{color:#334155}
+body.g2 nav button[aria-pressed=true]{color:#000;border-bottom-color:#000}
+body.g2 .card,body.g2 .pk,body.g2 .ev,body.g2 .stp,body.g2 label.chk,body.g2 .sms,body.g2 .tw,body.g2 .mapframe{background:#fff;color:#0F172A;border-color:#000;box-shadow:none}
+.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{position:sticky;top:0;z-index:30;background:rgba(7,9,13,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--chrome)}
+header::before{content:"";display:block;height:3px;background:linear-gradient(90deg,var(--r),var(--dew) 45%,var(--lime))}
+.hd{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:10px 18px;max-width:1280px;margin:auto}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:18px;letter-spacing:.05em;color:#fff;margin-right:4px}
+.logo svg{color:var(--lime);filter:drop-shadow(0 0 10px rgba(163,230,53,.45))}
+.logo::after{content:"";width:7px;height:7px;border-radius:99px;background:var(--lime);box-shadow:0 0 10px var(--lime)}
+.locbar{display:inline-flex;align-items:center;gap:6px;background:var(--sf2);border:1px solid var(--ln2);border-radius:10px;padding:3px 4px 3px 10px;flex:1;min-width:250px;max-width:500px;box-shadow:inset 0 1px 0 var(--chrome)}
+.locbar>.ic{color:var(--lime)}
+.locbar select{background:#fff;color:#0F172A;color-scheme:light;border:0;border-radius:7px;min-height:36px;padding:4px 10px;font-size:13px;font-weight:700;flex:1;min-width:0;cursor:pointer}
+.locbar .oopbtn{min-height:36px;padding:0 11px;font-size:12px;font-weight:800;background:rgba(163,230,53,.14);color:#ECFCCB;border:1px solid rgba(163,230,53,.42);border-radius:7px;cursor:pointer;white-space:nowrap}
+.locbar .oopbtn:hover{background:rgba(163,230,53,.24)}
+.seg{display:inline-flex;background:var(--sf2);border:1px solid var(--ln2);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;min-height:36px;padding:0 11px;border-radius:7px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--mu);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.seg button:hover{color:#fff}
+.seg button[aria-pressed=true]{background:var(--dew);color:var(--ink);font-weight:800;box-shadow:0 0 14px rgba(250,204,21,.35)}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:5px 12px;font-weight:700;font-size:12px;color:#fff;background:var(--h);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ob{background:var(--sf2);border:1px solid var(--ln2);color:#E2E8F0;min-height:36px}
+.ob.n{background:#A16207;border-color:var(--dew);color:#FEF9C3}
+.rib{padding:7px 14px;font-weight:800;text-align:center;font-size:12.5px;letter-spacing:.03em}
+.rib.y{background:var(--dew);color:var(--ink)}
+.rib.a{background:#450A0A;color:#FECACA;border-top:1px solid rgba(248,113,113,.35)}
+.navwrap{background:#0B0F16;border-bottom:1px solid var(--ln)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:0 18px;max-width:1280px;margin:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{min-height:46px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:transparent;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;color:var(--mu);display:inline-flex;align-items:center;transition:color .15s,border-color .15s}
+nav button:hover{color:#F8FAFC}
+nav button[aria-pressed=true]{color:#fff;border-bottom-color:var(--lime)}
+main{max-width:1280px;margin:auto;padding:18px}
+.card{background:linear-gradient(180deg,rgba(21,28,39,.94),rgba(14,19,27,.98));border:1px solid var(--ln);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:var(--sh)}
+h2{margin:0 0 8px;font-size:18px;font-weight:800;letter-spacing:-.02em;display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#F8FAFC}
+h3{margin:0 0 8px;font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#CBD5E1}
+.sub{color:var(--mu);font-size:12.5px}
+.grid{display:grid;gap:16px;grid-template-columns:342px 1fr;align-items:start}
+.g3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid>*,main>*{min-width:0}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+select,input[type=text],input[type=password],textarea{font:inherit;min-height:44px;border:1px solid var(--ln2);border-radius:10px;padding:8px 12px;background:#fff;color:#0F172A;width:100%}
+textarea{min-height:68px;resize:vertical}
+.pill{display:inline-flex;align-items:center;border-radius:6px;padding:2.5px 8px;font-size:11px;font-weight:800;letter-spacing:.03em;color:#fff;white-space:nowrap}
+.st{background:rgba(226,232,240,.12);color:#E2E8F0;border:1px solid var(--chrome)}
+.pk{display:flex;gap:10px;width:100%;text-align:left;min-height:48px;border:1px solid var(--ln);border-left-width:4px;border-radius:12px;background:rgba(14,19,27,.8);padding:11px;margin-bottom:9px;cursor:pointer;font:inherit;color:var(--tx);align-items:flex-start;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);transition:border-color .15s,background .15s,transform .12s}
+.pk:last-child{margin-bottom:0}
+.pk:hover{background:rgba(26,35,49,.95);border-color:var(--ln2);transform:translateY(-1px)}
+.pk[aria-pressed=true]{background:rgba(163,230,53,.11);border-color:var(--lime);box-shadow:0 0 0 1px rgba(163,230,53,.45),inset 0 1px 0 var(--chrome)}
+.btn{min-height:42px;padding:0 15px;border-radius:10px;border:1px solid var(--ln2);background:linear-gradient(180deg,#1D2635,#111722);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;color:#F8FAFC;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:inset 0 1px 0 var(--chrome);transition:all .14s}
+.btn:hover:not(:disabled){background:#253144;border-color:#CBD5E1}
+.btn.p{background:linear-gradient(180deg,#22C55E,#15803D);border-color:#86EFAC;color:#fff}.btn.p:hover:not(:disabled){background:#15803D}
+.btn.d{background:linear-gradient(180deg,#EF4444,#B91C1C);border-color:#FCA5A5;color:#fff}.btn.d:hover:not(:disabled){background:#B91C1C}
+.btn.k{background:linear-gradient(180deg,#BEF264,var(--lime));border-color:#ECFCCB;color:var(--ink);font-weight:800}.btn.k:hover:not(:disabled){background:#BEF264}
+.btn:disabled{background:rgba(148,163,184,.12);border-color:rgba(148,163,184,.16);color:#64748B;box-shadow:none;cursor:not-allowed}
+.btn.big{min-height:56px;font-size:17px;flex:1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.steps{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:12px 0 0}
+.stp{border:1px solid var(--ln);border-top:3px solid var(--ln2);border-radius:10px;padding:9px 10px;background:rgba(14,19,27,.72);font-size:13px}
+.stp.done{border-top-color:var(--lime);background:rgba(163,230,53,.1)}
+.stp.act{border-top-color:var(--dew);background:rgba(250,204,21,.15);animation:pu .4s infinite alternate}@keyframes pu{to{opacity:.65}}
+.bar{height:11px;background:rgba(148,163,184,.18);border-radius:99px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;border-radius:99px;transition:width .3s}
+.warn{background:rgba(250,204,21,.13);border:1px solid rgba(250,204,21,.45);border-left:4px solid var(--dew);border-radius:10px;padding:11px 13px;font-weight:700;margin:10px 0;color:#FEF08A;font-size:13.5px}
+.bad{background:rgba(239,68,68,.14);border:1px solid rgba(248,113,113,.45);border-left:4px solid var(--r);border-radius:10px;padding:11px 13px;margin:10px 0;color:#FECACA;font-size:13.5px}
+.ev{border:1px solid var(--ln);border-left:4px solid var(--lime);padding:10px 12px;background:rgba(14,19,27,.72);border-radius:10px;margin-bottom:9px;font-size:13.5px}.ev:last-child{margin-bottom:0}.ev.u{border-left-color:#94A3B8;background:rgba(30,41,59,.6)}
+label.chk{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:10px 12px;border:1px solid var(--ln2);border-radius:10px;margin-bottom:8px;cursor:pointer;background:rgba(14,19,27,.72)}
+input[type=checkbox]{width:21px;height:21px;margin-top:1px;flex:none;accent-color:var(--lime);cursor:pointer}
+label.chk.on{background:rgba(163,230,53,.14);border-color:var(--lime)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln);vertical-align:top;overflow-wrap:normal;word-break:normal}
+th{background:rgba(21,28,39,.92);color:#E2E8F0;font-weight:800;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+tr:hover td{background:rgba(163,230,53,.06)}
+.tw{overflow-x:auto;border:1px solid var(--ln);border-radius:10px}.nw{white-space:nowrap}.mono{font-family:var(--mono);font-size:12px;font-weight:700;color:#D9F99D}
+.sms{border:1px solid var(--ln2);border-left:4px solid var(--lime);border-radius:10px;padding:11px 13px;background:#07090D;color:#E2E8F0;font-family:var(--mono);font-size:13px;word-break:break-word;line-height:1.55}
+.poster{border:5px solid #07090D;background:#fff;color:#000;padding:22px;text-align:center;border-radius:8px}.poster h2{font-size:26px;justify-content:center;color:#000}.poster ol{text-align:left;font-size:17px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--lime);color:var(--ink);padding:11px 19px;border-radius:10px;font-weight:800;font-size:13.5px;z-index:60;max-width:92vw;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+pre{background:#05070B;color:#E2E8F0;border:1px solid var(--ln);padding:12px;border-radius:10px;overflow:auto;max-height:340px;font-size:12px}
+.flash{animation:fl .5s}@keyframes fl{from{background:rgba(163,230,53,.35)}}
+:focus-visible{outline:2px solid var(--dew);outline-offset:2px}
+.nb{display:inline-block;min-width:20px;margin-left:7px;padding:0 6px;border-radius:99px;color:var(--ink);font-size:11px;font-weight:900;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
+.mapframe{background:linear-gradient(180deg,#F8FAFC,#E2E8F0);border:1px solid rgba(250,204,21,.5);border-radius:12px;padding:8px;margin-bottom:8px;box-shadow:inset 0 1px 0 #fff}
+.mapframe svg{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}
+@media(max-width:680px){header{position:static}.hd{padding:10px 12px;gap:8px}.hd .logo{order:1;font-size:17px}.hd #ob{order:2;margin-left:auto}.locbar{order:3;flex:1 1 100%;max-width:100%;min-width:0}.hd #netseg{order:4;width:100%}.hd #netseg button{flex:1;padding:0 6px;font-size:12px}nav{padding:0 10px}nav button{padding:0 11px;font-size:12.5px}main{padding:12px}.card{padding:14px}}
+@media(max-width:440px){.locbar{flex-wrap:wrap;padding:6px}.locbar .oopbtn{width:100%}}
+@media print{header,nav,.navwrap,.toast,.nop,.rib{display:none!important}main>:not(.pw){display:none!important}.pw{border:0;box-shadow:none;padding:0}body{background:#fff;color:#000}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-flood" viewBox="0 0 24 24"><path d="M3 7c3-3 4 3 7 0s4 3 7 0 3 0 4 0M3 13c3-3 4 3 7 0s4 3 7 0 3 0 4 0M3 19c3-3 4 3 7 0s4 3 7 0 3 0 4 0"/></symbol>
+<symbol id="i-heat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></symbol>
+<symbol id="i-water" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+<symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 20v-3M9 20v-7M14 20V9M19 20V4"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+</defs></svg>
+<header><div class="hd">
+<div class="logo"><svg class="ic" width="26" height="26"><use href="#i-logo"/></svg>ALERTIFY</div>
+<div class="locbar"><svg class="ic" width="17" height="17"><use href="#i-pin"/></svg><select id="ward" data-c="ward" aria-label="Active ward"></select><button class="oopbtn" id="oop" data-a="oop">Outside pilot area?</button></div>
+<div class="seg" role="group" aria-label="Network mode" id="netseg"></div>
+<span class="badge ob" id="ob"></span></div><div id="rib"></div><div class="navwrap"><nav id="nav"></nav></div></header>
+<main id="app"></main><div id="toast" class="toast" hidden></div>
+<script>
+'use strict';
+const KEY='alertify_v1',$=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&','<':'<','>':'>','"':'"'}[c]));
+const IC=(n,s=24,c='')=>`<svg class="ic ${c}" width="${s}" height="${s}"><use href="#i-${n}"/></svg>`;
+const COL={GREEN:'#16A34A',YELLOW:'#D97706',ORANGE:'#EA580C',RED:'#DC2626',HOLD:'#475569'};
+const HZ={FLOOD:'flood',HEAT_AQI:'heat',WATER_SCARCITY:'water',RUMOR:'shield'};
+const ist=d=>new Date(d).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false});
+const STAT=['PENDING_REVIEW','APPROVED','EDITED_AND_APPROVED','REJECTED'];
+const AG=['IngestAgent','VerifyAgent','ActionAgent','CompressAgent'];
+const TABS=[['cmd','Command Gate'],['cit','Citizen Action Card'],['sms','SMS & Relay'],['lab','Scenario Lab']];
+const ROLES=['resident','commuter','coordinator'],LANGS=[['en','English'],['hi','हिंदी'],['mr','मराठी']];
+
+function mk(id,ward,hz,lvl,sum,evs,score,verdict,bd,flags,head,st,anchor,sms,kb){
+ const n=Date.now(),I=m=>new Date(n+m*6e4).toISOString();
+ return{packet_id:id,ward_id:ward,timestamp_iso:I(-12),expires_iso:I(360),
+ ingest:{hazard_type:hz,alert_level:lvl,summary:sum,evidence_refs:evs.map(e=>({source:e[0],verified_official:e[1],snippet:e[2],fetched_iso:I(e[3])}))},
+ verify:{confidence_score:score,verdict:verdict,score_breakdown:bd.map(b=>({factor:b[0],points:b[1]})),conflict_flags:flags},
+ action_plan:{headline:{en:head[0],hi:head[1],mr:head[2]},steps:{resident:st[0],commuter:st[1],coordinator:st[2]},safe_anchor:{type:anchor[0],label:anchor[1]}},
+ human_gate:{status:'PENDING_REVIEW',reviewer:'',decided_iso:null,reason:''},
+ delivery_payloads:{sms_en:sms[0],sms_hi:sms[1],sms_mr:sms[2],web_card_kb:kb}};}
+const RUMOR_STEPS=[["Do not forward the WhatsApp message","Check IMD/CWC or Nashik Municipal Corporation official channels","Stay alert and wait for a verified Alertify alert"],["Use normal riverfront routes; no closure is verified","Do not rush onto bridges because of a rumour","Follow Nashik Traffic Police official posts"],["Call the CWC Nashik control room to confirm gate status","Hold or reject this packet","Issue a rumour-debunk note if forwards keep spreading"]];
+function rumor(id){return mk(id,'Nashik Riverfront Ward 12','RUMOR','HOLD','Viral WhatsApp forward claims "EMERGENCY DAM GATE OPENED — EVACUATE IMMEDIATELY". No official feed agrees.',
+ [['CROWD_REPORT',false,'Forwarded WhatsApp text from one unknown number: "EMERGENCY DAM GATE OPENED — EVACUATE IMMEDIATELY. SHARE WITH ALL."',-5],['IMD',true,'IMD/CWC Gangapur Dam bulletin: release at routine 1,200 cusecs, river below danger mark.',-8]],
+ 28,'CONFLICT_HOLD',[['Single unverified crowd report',45],['Recent timestamp',13],['Ward geo-match',10],['Contradicts IMD/CWC release data',-40]],['SINGLE_SOURCE_RUMOR','CONTRADICTS_OFFICIAL_FEED'],
+ ['HOLD: unverified dam rumour','रोकें: अपुष्ट बांध अफवाह','थांबवा: अपुष्ट धरण अफवा'],RUMOR_STEPS,['none','No evacuation ordered. Stay calm.'],
+ ['HOLD Nashik Ward 12: Dam-gate rumour is UNVERIFIED. IMD/CWC show normal release. Do not forward. Await official alert. Alertify','रोकें नाशिक वार्ड 12: बांध की खबर अपुष्ट है। IMD/CWC के अनुसार सामान्य स्थिति। आगे न भेजें।','थांबवा नाशिक वॉर्ड 12: धरणाची बातमी अपुष्ट. IMD/CWC नुसार सामान्य. पुढे पाठवू नका.'],2.1);}
+function seed(){return[
+ mk('ALT-MUM-1042','Malad East / Milan Subway Corridor','FLOOD','RED','IMD RED alert: extremely heavy rainfall; waterlogging at Milan Subway and low-lying nallah edge.',
+ [['CAP_SACHET',true,'SACHET CAP: RED — extremely heavy rain, Mumbai. Waterlogging likely in low-lying zones. Valid 6 h.',-14],['IMD',true,'IMD Mumbai nowcast: 68 mm/3h at Malad; RED warning for next 6 hours.',-11],['CROWD_REPORT',false,'Citizen photo: water knee-deep near Milan Subway, buses diverted.',-6]],
+ 92,'VERIFIED',[['Two official feeds agree',50],['Fresh (<30 min)',20],['Ward geo-match',15],['Crowd waterlogging report',7]],[],
+ ['RED: Flash flood in Malad East','रेड अलर्ट: मालाड ईस्ट में बाढ़','रेड अलर्ट: मालाड पूर्वमध्ये पूर'],
+ [["Do not enter Milan Subway or the SV Road underpass","Move vehicles off the low-lying Kurar nallah edge","Go to the elevated wing of the BMC school, Malad East"],["Avoid Milan Subway; use the Western Express Highway flyover","Wait for train status before travelling; skip flooded stretches","Never wade through water above knee height"],["Place pump team and barricades at Milan Subway","Alert NDRF/fire brigade for nallah-side lanes","Keep the BMC school upper wing open and log arrivals"]],
+ ['shelter','BMC School, Malad East — elevated wing'],
+ ['RED ALERT Malad East: Heavy rain, waterlogging. Avoid Milan Subway & SV Road underpass. Park off nallah edge. Shelter: BMC school upper floor. Alertify','रेड अलर्ट मालाड ईस्ट: भारी बारिश, जलभराव। मिलन सबवे व SV रोड अंडरपास से बचें। गाड़ी नाले से दूर रखें। BMC स्कूल की ऊपरी मंज़िल पर जाएं।','रेड अलर्ट मालाड पूर्व: मुसळधार पाऊस, पाणी साचले. मिलन सबवे व SV रोड अंडरपास टाळा. वाहने नाल्यापासून दूर ठेवा. BMC शाळेच्या वरच्या मजल्यावर जा.'],418),
+ mk('ALT-DEL-2088','Anand Vihar / East Delhi','HEAT_AQI','ORANGE','CPCB AQI 462 (Severe, 401–500) with IMD extreme heat advisory, peak 44.5°C.',
+ [['CPCB',true,'CPCB CAAQMS Anand Vihar: AQI 462 — Severe (401–500). PM2.5 dominant.',-20],['IMD',true,'IMD Delhi: heatwave advisory, max 44.5°C expected 2–4 PM.',-18]],
+ 88,'VERIFIED',[['CPCB official station reading',45],['IMD advisory matches',28],['Ward geo-match',15]],[],
+ ['ORANGE: Severe air + extreme heat','ऑरेंज: गंभीर प्रदूषण व भीषण गर्मी','ऑरेंज: गंभीर प्रदूषण व तीव्र उष्णता'],
+ [["Wear a fitted N95 outdoors; keep windows shut","Pause outdoor work 12–4 PM; sip water every hour","If dizzy, go to the ORS kiosk at Anand Vihar ISBT Gate 2"],["Prefer Anand Vihar metro over open-air buses","Carry 1 L water and an N95 mask","Avoid waiting on open ISBT platforms 12–4 PM"],["Shift labour crews to 6–11 AM and after 4 PM","Stock ORS packets at shaded points","Report heat-stroke cases to the ward health officer"]],
+ ['ors','ORS Hydration Kiosk — Anand Vihar ISBT Gate 2'],
+ ['ORANGE Anand Vihar: AQI 462 Severe + heat 44.5C. Wear N95, skip outdoor work 12-4PM, drink ORS at nearest kiosk. Stay indoors. Alertify','ऑरेंज अलर्ट आनंद विहार: AQI 462 (गंभीर), तापमान 44.5°C। N95 पहनें, दोपहर 12-4 बाहर काम बंद, ORS कियोस्क पर पानी पिएं।','ऑरेंज अलर्ट आनंद विहार: AQI 462 (गंभीर), तापमान 44.5°C. N95 वापरा, दुपारी 12-4 बाहेरची कामे थांबवा, ORS केंद्रावर पाणी प्या.'],396),
+ mk('ALT-NMH-3015','Jalgaon Rural / Dhule Sector 4','WATER_SCARCITY','YELLOW','Municipal tanker moved from 7 AM to 4 PM because borehole levels dropped; 3 ward reports match.',
+ [['MUNICIPAL',true,'Jalgaon Zilla Parishad notice: Sector 4 tanker now 4:00 PM daily; borehole level down.',-60],['CROWD_REPORT',false,'3 ward residents report the 7 AM tanker did not arrive; told to come at 4 PM.',-45]],
+ 79,'VERIFIED',[['Municipal notice (official)',45],['3 matching crowd reports',24],['Fresh (<24 h)',10]],[],
+ ['YELLOW: Tanker timing changed to 4 PM','पीला: टैंकर का समय शाम 4 बजे','पिवळा: टँकरची वेळ दुपारी 4'],
+ [["Collect tanker water at 4 PM, not 7 AM","Store 20 L per person; add 1 chlorine tablet per 20 L","Let elders and clinic staff fill first"],["Carry 1 L safe water on farm-to-town trips","Refill at the Sector 4 tanker point at 4 PM","Avoid untreated well or pond water"],["Announce the 4 PM slot at the gram panchayat","Reserve the first slot for elders and the PHC clinic","Log borehole level and crowd reports daily"]],
+ ['tanker','Tanker Slot 4:00 PM — Sector 4 Gram Panchayat Yard'],
+ ['YELLOW Jalgaon Rural: Tanker now 4 PM (not 7 AM), borehole level fell. Store 20L/person, add chlorine tablet. Elders & clinic 1st. Alertify','पीला अलर्ट जलगांव ग्रामीण: पानी का टैंकर अब शाम 4 बजे, सुबह 7 नहीं। 20 लीटर/व्यक्ति रखें, क्लोरीन डालें। बुज़ुर्ग व क्लिनिक को पहले।','पिवळा अलर्ट जळगाव ग्रामीण: पाण्याचा टँकर आता दुपारी 4 वाजता, सकाळी 7 नाही. प्रति व्यक्ती 20 लिटर साठवा, क्लोरीन टाका. वृद्ध व दवाखान्यास आधी.'],212),
+ rumor('ALT-NMH-9001')];}
+
+const WARDS=['Malad East / Milan Subway Corridor','Anand Vihar / East Delhi','Jalgaon Rural / Dhule Sector 4','Nashik Riverfront Ward 12'];
+const GSM7=/^[A-Za-z0-9 \r\n@£$¥!"#%&'()*+,\-.\/:;<=>?_§^{}\\\[\]~|€]*$/,gsm=s=>GSM7.test(s),gsmLen=s=>[...s].reduce((n,c)=>n+('^{}\\[]~|€'.includes(c)?2:1),0);
+const toGsm7=s=>String(s).replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u2026/g,'...').replace(/[^\x20-\x7E]/g,' ').replace(/\s+/g,' ').trim();
+const UI={en:{resident:'Resident',commuter:'Commuter',coordinator:'Coordinator',safe:"I'm Safe",help:'Need Help / Water',anchor:'Safe anchor',ph:'Nearest landmark (optional)',read:'Read Aloud',on:'Online: check-ins reach the coordinator instantly.',off:'Not online: check-ins are saved in the Outbox and sent later.'},
+ hi:{resident:'निवासी',commuter:'यात्री',coordinator:'समन्वयक',safe:'मैं सुरक्षित हूं',help:'मदद / पानी चाहिए',anchor:'सुरक्षित स्थान',ph:'नज़दीकी लैंडमार्क (वैकल्पिक)',read:'सुनें',on:'ऑनलाइन: संदेश तुरंत समन्वयक तक पहुंचता है।',off:'नेटवर्क नहीं: संदेश आउटबॉक्स में सहेजा गया, नेटवर्क आने पर भेजा जाएगा।'},
+ mr:{resident:'रहिवासी',commuter:'प्रवासी',coordinator:'समन्वयक',safe:'मी सुरक्षित आहे',help:'मदत / पाणी हवे',anchor:'सुरक्षित ठिकाण',ph:'जवळची खूण (ऐच्छिक)',read:'ऐका',on:'ऑनलाइन: संदेश लगेच समन्वयकाकडे जातो.',off:'नेटवर्क नाही: संदेश आउटबॉक्समध्ये जतन, नेटवर्क आल्यावर पाठवला जाईल.'}};
+const TR={'ALT-MUM-1042':{hi:{resident:["मिलन सबवे या SV रोड अंडरपास में न जाएं","गाड़ियां कुरार नाले के निचले किनारे से हटाएं","मालाड ईस्ट के BMC स्कूल की ऊपरी मंज़िल पर जाएं"],commuter:["मिलन सबवे से बचें; वेस्टर्न एक्सप्रेस हाईवे फ्लाईओवर लें","यात्रा से पहले ट्रेन की स्थिति देखें; जलभराव वाले रास्ते छोड़ें","घुटनों से ऊपर पानी में कभी न चलें"],coordinator:["मिलन सबवे पर पंप टीम और बैरिकेड लगाएं","कुरार नाले किनारे की गलियों के लिए NDRF/फायर ब्रिगेड को सतर्क करें","BMC स्कूल की ऊपरी विंग खुली रखें और आने वालों का रिकॉर्ड रखें"],anchor:'BMC स्कूल, मालाड ईस्ट — ऊपरी विंग'},
+ mr:{resident:["मिलन सबवे किंवा SV रोड अंडरपासमध्ये जाऊ नका","वाहने कुरार नाल्याच्या खालच्या काठापासून हलवा","मालाड पूर्वेतील BMC शाळेच्या वरच्या मजल्यावर जा"],commuter:["मिलन सबवे टाळा; वेस्टर्न एक्सप्रेस हायवे फ्लायओव्हर वापरा","प्रवासापूर्वी रेल्वेची स्थिती पाहा; पाणी साचलेले रस्ते टाळा","गुडघ्यावरील पाण्यातून कधीही चालू नका"],coordinator:["मिलन सबवेवर पंप पथक व बॅरिकेड लावा","नाल्याकडील गल्ल्यांसाठी NDRF/अग्निशमन दलाला सतर्क करा","BMC शाळेचा वरचा मजला खुला ठेवा व येणाऱ्यांची नोंद ठेवा"],anchor:'BMC शाळा, मालाड पूर्व — वरचा मजला'}},
+ 'ALT-DEL-2088':{hi:{resident:["बाहर फिट N95 पहनें; खिड़कियां बंद रखें","दोपहर 12–4 बजे बाहरी काम रोकें; हर घंटे पानी पिएं","चक्कर आए तो आनंद विहार ISBT गेट 2 के ORS कियोस्क जाएं"],commuter:["खुली बसों की जगह आनंद विहार मेट्रो लें","1 लीटर पानी और N95 मास्क साथ रखें","दोपहर 12–4 बजे ISBT के खुले प्लेटफॉर्म पर न रुकें"],coordinator:["मज़दूर दल सुबह 6–11 और शाम 4 बजे के बाद लगाएं","छायादार स्थानों पर ORS पैकेट रखें","लू के मामले वार्ड स्वास्थ्य अधिकारी को बताएं"],anchor:'ORS हाइड्रेशन कियोस्क — आनंद विहार ISBT गेट 2'},
+ mr:{resident:["बाहेर फिट N95 वापरा; खिडक्या बंद ठेवा","दुपारी 12–4 बाहेरची कामे थांबवा; दर तासाला पाणी प्या","चक्कर आल्यास आनंद विहार ISBT गेट 2 वरील ORS केंद्रावर जा"],commuter:["उघड्या बसऐवजी आनंद विहार मेट्रो वापरा","1 लिटर पाणी व N95 मास्क सोबत ठेवा","दुपारी 12–4 ISBT च्या उघड्या फलाटावर थांबू नका"],coordinator:["कामगारांची पाळी सकाळी 6–11 व दुपारी 4 नंतर ठेवा","सावलीच्या ठिकाणी ORS पाकिटे ठेवा","उष्माघाताचे रुग्ण वॉर्ड आरोग्य अधिकाऱ्यांना कळवा"],anchor:'ORS हायड्रेशन केंद्र — आनंद विहार ISBT गेट 2'}},
+ 'ALT-NMH-3015':{hi:{resident:["टैंकर का पानी सुबह 7 नहीं, शाम 4 बजे लें","20 लीटर/व्यक्ति जमा करें; हर 20 लीटर में 1 क्लोरीन गोली डालें","बुज़ुर्गों और क्लिनिक स्टाफ को पहले भरने दें"],commuter:["खेत से शहर की यात्रा में 1 लीटर सुरक्षित पानी रखें","शाम 4 बजे सेक्टर 4 टैंकर पॉइंट पर भरें","कुएं या तालाब का बिना उपचारित पानी न पिएं"],coordinator:["ग्राम पंचायत में शाम 4 बजे का स्लॉट घोषित करें","पहला स्लॉट बुज़ुर्गों और PHC क्लिनिक के लिए रखें","बोरवेल स्तर और नागरिक रिपोर्ट रोज़ दर्ज करें"],anchor:'टैंकर स्लॉट शाम 4:00 — सेक्टर 4 ग्राम पंचायत प्रांगण'},
+ mr:{resident:["टँकरचे पाणी सकाळी 7 नव्हे, दुपारी 4 वाजता घ्या","प्रति व्यक्ती 20 लिटर साठवा; प्रत्येक 20 लिटरला 1 क्लोरीन गोळी टाका","वृद्ध व दवाखान्याच्या कर्मचाऱ्यांना आधी भरू द्या"],commuter:["शेतातून शहरात जाताना 1 लिटर सुरक्षित पाणी सोबत ठेवा","दुपारी 4 वाजता सेक्टर 4 टँकर पॉइंटवर भरा","विहीर किंवा तलावाचे प्रक्रिया न केलेले पाणी पिऊ नका"],coordinator:["ग्रामपंचायतीत दुपारी 4 वाजताची वेळ जाहीर करा","पहिली वेळ वृद्ध व PHC दवाखान्यासाठी राखून ठेवा","बोअरवेल पातळी व नागरिक अहवाल रोज नोंदवा"],anchor:'टँकर वेळ दुपारी 4:00 — सेक्टर 4 ग्राम पंचायत आवार'}}};
+const HZL={FLOOD:{en:'Flood / heavy rain',hi:'बाढ़ / भारी बारिश',mr:'पूर / अतिवृष्टी'},HEAT_AQI:{en:'Heat / air quality',hi:'गर्मी / वायु गुणवत्ता',mr:'उष्णता / हवेची गुणवत्ता'},WATER_SCARCITY:{en:'Water scarcity',hi:'जल संकट',mr:'पाणीटंचाई'}};
+const LVL={RED:['रेड','रेड'],ORANGE:['ऑरेंज','ऑरेंज'],YELLOW:['पीला','पिवळा'],GREEN:['हरा','हिरवा']};
+const SA={FLOOD:'Avoid underpasses, move to higher ground',HEAT_AQI:'Wear N95, avoid outdoor work 12-4PM, drink ORS',WATER_SCARCITY:'Store water, add chlorine tablets, follow tanker times'};
+const GEN={FLOOD:[["Avoid underpasses and waterlogged roads","Move vehicles and valuables to higher ground","Go to the nearest elevated shelter and stay put"],["Avoid flooded roads; take elevated routes","Check train or bus status before leaving","Never wade through knee-deep water"],["Place pumps and barricades at low points","Alert the ward disaster-response team","Open the nearest shelter and log arrivals"]],
+ HEAT_AQI:[["Wear a fitted N95 outdoors; keep windows shut","Pause outdoor work 12–4 PM; drink water hourly","Visit the nearest ORS kiosk if dizzy"],["Prefer metro or AC transport","Carry 1 L water and an N95 mask","Avoid open platforms 12–4 PM"],["Shift outdoor crews to early morning","Stock ORS at shaded points","Report heat-stroke cases to the ward health officer"]],
+ WATER_SCARCITY:[["Follow the revised tanker timing","Store 20 L per person; add a chlorine tablet","Let elders and clinic staff fill first"],["Carry 1 L safe water when travelling","Refill only at the official tanker point","Avoid untreated well or pond water"],["Announce the revised slot at the panchayat","Reserve the first slot for elders and the clinic","Log borehole level and reports daily"]]};
+const GANC={FLOOD:'Nearest elevated municipal shelter',HEAT_AQI:'Nearest ORS / cooling kiosk',WATER_SCARCITY:'Nearest official tanker point'};
+function buildPacket(t,ward){t=t.replace(/\s+/g,' ').trim();const TOK={IMD:'IMD',CPCB:'CPCB',SACHET:'CAP_SACHET',CAP:'CAP_SACHET',MUNICIPAL:'MUNICIPAL',BMC:'MUNICIPAL'};
+ const found=[...new Set((t.match(/\b(IMD|CPCB|SACHET|CAP|municipal|BMC)\b/gi)||[]).map(x=>TOK[x.toUpperCase()]))],o=found.length;
+ const k=Math.min(3,[/urgent/i,/!!/,/evacuate/i,/immediately/i,/forward|share (with )?(all|everyone)/i,/viral|breaking/i].filter(r=>r.test(t)).length);
+ const hz=/\bdam\b|rain|flood|waterlog|river|cyclone/i.test(t)?'FLOOD':/heat|aqi|temperature|smog|pollution/i.test(t)?'HEAT_AQI':/water|tanker|drought|borehole/i.test(t)?'WATER_SCARCITY':'FLOOD',hzf=o?hz:'RUMOR';
+ const lvl=!o?'HOLD':/\bred\b/i.test(t)?'RED':/orange|severe|heat ?wave/i.test(t)?'ORANGE':'YELLOW';
+ const known=S.pk.some(x=>x.ward_id===ward&&x.ingest.evidence_refs.some(e=>e.verified_official));
+ const bd=o?[['Official source(s): '+found.join(', '),45+10*Math.min(o-1,2)],['Ward geo-match',10],['Fresh paste',15]]:[['Single unverified paste',25],['Ward geo-match',10],['Fresh paste',10]];
+ if(k)bd.push(['Forward / panic wording',(o?-10:-8)*k]);if(!o&&known)bd.push(['Official feeds for this ward show no such event',-20]);
+ const rawSc=bd.reduce((a,b)=>a+b[1],0),sc=Math.max(0,Math.min(100,rawSc));if(sc!==rawSc)bd.push([sc>rawSc?'Floor to 0':'Cap at 100',sc-rawSc]);
+ const flags=[];if(!o){flags.push('SINGLE_SOURCE_RUMOR');if(known)flags.push('CONTRADICTS_OFFICIAL_FEED')}
+ const verdict=flags.length?'CONFLICT_HOLD':sc>=60?'VERIFIED':'NEEDS_REVIEW',W=ward.split('/')[0].trim(),H=HZL[hzf]||{},L=LVL[lvl]||[],id='ALT-USR-'+String(2000+S.pk.length).padStart(4,'0');
+ const evs=o?found.map(f=>[f,true,t.slice(0,160),-1]):[['CROWD_REPORT',false,t.slice(0,160),-1]];
+ const en=toGsm7(hzf==='RUMOR'?`HOLD ${W}: Unverified report, not confirmed by IMD/CWC/CPCB. Do NOT forward. Await official alert.`:`${lvl} ALERT ${W}: ${H.en}. ${SA[hzf]}. Source: ${found.map(x=>x.replace('CAP_SACHET','SACHET')).join('/')}.`);
+ const hi=hzf==='RUMOR'?`रोकें ${W}: अपुष्ट खबर। आगे न भेजें, आधिकारिक अलर्ट की प्रतीक्षा करें।`:`${L[0]} अलर्ट ${W}: ${H.hi}। स्थानीय अधिकारियों की सलाह मानें।`,mr=hzf==='RUMOR'?`थांबवा ${W}: अपुष्ट बातमी. पुढे पाठवू नका, अधिकृत अलर्टची वाट पाहा.`:`${L[1]} अलर्ट ${W}: ${H.mr}. स्थानिक प्रशासनाच्या सूचना पाळा.`;
+ return mk(id,ward,hzf,lvl,t.slice(0,160),evs,sc,verdict,bd,flags,hzf==='RUMOR'?['HOLD: unverified report','रोकें: अपुष्ट खबर','थांबवा: अपुष्ट बातमी']:[`${lvl}: ${H.en}`,`${L[0]}: ${H.hi}`,`${L[1]}: ${H.mr}`],hzf==='RUMOR'?RUMOR_STEPS:GEN[hzf],hzf==='RUMOR'?['none','No evacuation ordered. Stay calm.']:['shelter',GANC[hzf]],[fitSms(en),hi,mr],3.4)}
+async function aiEnrich(p,t){const c=new AbortController(),to=setTimeout(()=>c.abort(),4000);
+ try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(gkey),{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Return ONLY JSON {"sms_en":"max 150 GSM-7 chars","resident":[3 short steps],"commuter":[3],"coordinator":[3]} for this alert. Add no new facts: '+t}]}]})});
+  const j=await r.json(),o=JSON.parse(j.candidates[0].content.parts[0].text.replace(/```json|```/g,'').trim()),q=JSON.parse(JSON.stringify(p));
+  q.delivery_payloads.sms_en=o.sms_en;ROLES.forEach(k=>{q.action_plan.steps[k]=o[k]});return validateAlertPacket(q).ok?q:p}finally{clearTimeout(to)}}
+async function finishAnalyze(){let p=buildPacket(lab.text,lab.ward);
+ if(gkey&&S.net==='online'&&navigator.onLine&&!p.verify.conflict_flags.length){try{p=await aiEnrich(p,lab.text)}catch(e){}}
+ const r=validateAlertPacket(p);lab.run=-1;if(!r.ok){lab.err=r.errors;toast('Generated packet failed schema — blocked');return render()}
+ lab.err=null;S.pk.push(p);S.sel=p.packet_id;S.ward=p.ward_id;S.cid='';S.tab='cmd';
+ if(getAutonomyTier(p)==='TIER_1_AUTO')return decide(p,'APPROVED','Verified low-risk advisory — zero human delay',null,'AUTO_ASSISTED_LOW_RISK','Alertify Tier-1 Auto-Assist',true);
+ save();toast(p.packet_id+' added to Command Gate ('+p.verify.confidence_score+'/100)');render()}
+function sizes(p){const s=new Blob([p.delivery_payloads.sms_en]).size,r=p.delivery_payloads.web_card_kb+new Blob([JSON.stringify(p)]).size/1024;return{sms:s,rich:r.toFixed(1),pct:(100-s/(r*10.24)).toFixed(1)}}
+function ribbon2g(){const p=cur(),z=sizes(p);return`<div class="rib y">2G LITE MODE — Ultra-compressed text active • ${z.sms} B SMS vs ${z.rich} KB rich card (${z.pct}% smaller) • ${p.packet_id}</div>`}
+
+const PIN={Malad:[52,170,'Malad E',0],Anand:[89,85,'Anand Vihar',0],Jalgaon:[71,154,'Jalgaon',0],Nashik:[60,162,'Nashik',0]};
+const MH_INSET={Malad:[195,240,'Malad E',1],Nashik:[208,228,'Nashik',0],Jalgaon:[227,215,'Jalgaon',0]};
+const INDIA_D='M66 10L95 22L109 34L102 48L100 61L118 71L112 84L138 96L178 104L178 92L182 90L184 98L207 102L208 94L228 79L245 82L255 91L239 102L233 118L229 128L219 144L212 141L211 128L206 136L203 128L213 119L213 117L193 116L192 109L184 106L178 116L184 135L185 146L169 151L159 164L138 183L130 190L120 196L112 207L114 224L110 246L104 257L91 268L80 251L76 240L68 225L60 202L56 189L52 170L52 157L50 142L46 148L32 154L20 143L32 136L14 130L20 123L35 118L24 101L47 86L62 66L66 57L60 38L50 20Z';
+const MH_INDIA='M51 161L57 157L63 144L68 147L74 150L83 152L88 148L104 149L115 151L118 166L114 174L103 166L94 176L81 184L69 190L59 201L56 189L52 178L52 170Z';
+const MH_LAND='M194 226L204 221L214 199L221 204L232 209L246 212L257 204L280 207L299 211L303 234L296 247L284 233L267 240L263 250L245 261L223 272L212 287L206 291L202 271L196 253L195 240Z';
+function mapCard(){const seen={};S.pk.forEach(p=>{const k=Object.keys(PIN).find(x=>p.ward_id.startsWith(x));if(k&&(!seen[k]||p.packet_id===S.sel))seen[k]=p});
+ const dot=(p,x,y,n,left,big,halo)=>{const c=COL[p.ingest.alert_level],on=p.packet_id===S.sel,dim=p.human_gate.status==='REJECTED';
+  return`<g data-a="pin" data-v="${p.packet_id}" tabindex="0" role="button" aria-label="${esc(n)} ${p.ingest.alert_level} ${p.human_gate.status}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="8.5" fill="transparent"/>${on?`<circle cx="${x}" cy="${y}" r="${big?9:8.5}" fill="${c}" opacity=".2"/>`:''}<circle cx="${x}" cy="${y}" r="${on?(big?6.2:6):(big?5:5)}" fill="${c}" stroke="${on?'#0F172A':'#fff'}" stroke-width="${on?2:1.5}" opacity="${dim?.45:1}"/>${approved(p)?`<path d="M${x-2.4} ${y+.1}l1.8 1.8 3.2-3.6" fill="none" stroke="#fff" stroke-width="1.5"/>`:''}<text x="${x+(left?-9:9)}" y="${y+3}" font-size="8.6" font-weight="800" text-anchor="${left?'end':'start'}" fill="#0F172A" stroke="${halo}" stroke-width="2.6" stroke-linejoin="round" style="paint-order:stroke">${esc(n)}</text></g>`};
+ const mhMini=Object.keys(MH_INSET).filter(k=>seen[k]).map(k=>{const p=seen[k],[x,y]=PIN[k],on=p.packet_id===S.sel;return`<circle cx="${x}" cy="${y}" r="${on?3.2:2.4}" fill="${COL[p.ingest.alert_level]}" stroke="${on?'#0F172A':'#fff'}" stroke-width="${on?1.3:.9}" pointer-events="none"/>`}).join('');
+ const mhPins=Object.keys(MH_INSET).filter(k=>seen[k]).map(k=>{const[x,y,n,l]=MH_INSET[k];return dot(seen[k],x,y,n,l,true,l?'#E0F2FE':'#FFFFFF')}).join('');
+ return`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Pilot Ward Map</h3><span class="sub" style="font-size:11.5px;font-weight:700">4 wards · offline SVG</span></div>
+ <div class="mapframe"><svg viewBox="0 0 320 306" role="group" aria-label="India ward alert map with Maharashtra zoom" style="width:100%;height:auto;display:block">
+ <defs><clipPath id="mhclip"><rect x="144" y="182" width="170" height="118" rx="8"/></clipPath></defs>
+ <path d="${INDIA_D}" fill="#FFFFFF" stroke="#64748B" stroke-width="1.25" stroke-linejoin="round"/>
+ <path d="${MH_INDIA}" fill="#ECFCCB" stroke="#4D7C0F" stroke-width=".95" stroke-linejoin="round"/>
+ <line x1="115" y1="158" x2="144" y2="188" stroke="#4D7C0F" stroke-width="1" stroke-dasharray="3 2.5" opacity=".75"/>
+ ${mhMini}
+ ${seen.Anand?dot(seen.Anand,PIN.Anand[0],PIN.Anand[1],PIN.Anand[2],PIN.Anand[3],false,'#F0FDF4'):''}
+ <g clip-path="url(#mhclip)"><rect x="144" y="182" width="170" height="118" fill="#F7FEE7"/><path d="${MH_LAND}" fill="#FFFFFF" stroke="#475569" stroke-width="1.15" stroke-linejoin="round"/><text x="151" y="195" font-size="7.2" font-weight="800" fill="#365314" letter-spacing=".45">MAHARASHTRA</text>${mhPins}</g>
+ <rect x="144" y="182" width="170" height="118" rx="8" fill="none" stroke="#64748B" stroke-width="1.2"/></svg></div>
+ <div class="row sub" style="gap:10px;font-size:12px;font-weight:600">${['RED','ORANGE','YELLOW','HOLD'].map(l=>`<span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${COL[l]};margin-right:3px;vertical-align:middle"></i>${l}</span>`).join('')}</div>
+ <div class="sub" style="margin-top:6px;padding-top:6px;border-top:1px solid var(--ln)">Expansion demand: <b>${S.coverage_requests.length}</b> area request(s)</div></div>`}
+
+const fitSms=b=>{let s=b.trim();while(gsmLen(s)>151)s=s.slice(0,-1);return s.trimEnd()+' Alertify'};
+const istf=d=>new Date(d).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',hour12:false});
+const RISKS=['Flood / Waterlogging','Heat / Severe AQI','Water Scarcity','General Safety'],LI={en:0,hi:1,mr:2};
+const FB={'Flood / Waterlogging':['Move to higher ground; avoid underpasses and flooded roads','Never walk or drive through moving water','Follow official SACHET / IMD alerts and local authority instructions'],'Heat / Severe AQI':['Stay indoors 12–4 PM; drink water often; use ORS if dizzy','Wear a fitted N95 when AQI is Severe (401–500)','Check on elders, children and outdoor workers'],'Water Scarcity':['Store 20 L of drinking water per person; add chlorine tablets','Ask your municipal office or panchayat for the official tanker schedule','Avoid untreated pond or well water'],'General Safety':['Keep your phone charged; carry ID and essential medicines','Know your nearest official shelter or police station','Follow SACHET / IMD / local authority updates; do not forward unverified messages']};
+const QN_T=['Quick Need / Info Request','त्वरित ज़रूरत / जानकारी','झटपट गरज / माहिती'],QN_S=['Instant self-service tips — no coordinator wait.','तुरंत सुझाव — समन्वयक का इंतज़ार नहीं।','तात्काळ टिप्स — समन्वयकाची वाट नाही.'];
+const QN={water:[['Tanker / Water Timing','टैंकर / पानी का समय','टँकर / पाण्याची वेळ'],['Ask your municipal office or gram panchayat for the tanker slot. Store 20 L per person, add 1 chlorine tablet per 20 L, and let elders and clinics fill first.','टैंकर का समय नगर कार्यालय या ग्राम पंचायत से पूछें। 20 लीटर/व्यक्ति जमा करें, हर 20 लीटर में 1 क्लोरीन गोली डालें, बुज़ुर्ग व क्लिनिक पहले भरें।','टँकरची वेळ नगरपालिका कार्यालय किंवा ग्रामपंचायतीकडून विचारा. प्रति व्यक्ती 20 लिटर साठवा, प्रत्येक 20 लिटरला 1 क्लोरीन गोळी टाका, वृद्ध व दवाखान्यांना आधी भरू द्या.']],
+ heat:[['Heat & AQI Precautions','गर्मी व AQI सावधानियां','उष्णता व AQI खबरदारी'],['Stay indoors 12–4 PM, drink water every hour, use ORS if dizzy. Wear a fitted N95 when AQI is Severe (401–500) and keep windows shut.','दोपहर 12–4 बजे घर के अंदर रहें, हर घंटे पानी पिएं, चक्कर आए तो ORS लें। AQI गंभीर (401–500) हो तो फिट N95 पहनें और खिड़कियां बंद रखें।','दुपारी 12–4 घरात राहा, दर तासाला पाणी प्या, चक्कर आल्यास ORS घ्या. AQI गंभीर (401–500) असल्यास फिट N95 वापरा व खिडक्या बंद ठेवा.']],
+ flood:[['Flood Safety Basics','बाढ़ सुरक्षा की मूल बातें','पूर सुरक्षेची मूलभूत माहिती'],['Never walk or drive through moving or waterlogged water. Avoid underpasses, move to higher ground, switch off mains power if water enters, and follow official alerts.','बहते या जलभराव वाले पानी में पैदल या गाड़ी से न जाएं। अंडरपास से बचें, ऊंचे स्थान पर जाएं, घर में पानी घुसे तो मेन बिजली बंद करें, आधिकारिक अलर्ट सुनें।','वाहत्या किंवा साचलेल्या पाण्यातून चालू नका, गाडी चालवू नका. अंडरपास टाळा, उंच जागी जा, घरात पाणी शिरल्यास मेन वीज बंद करा, अधिकृत अलर्ट ऐका.']],
+ help:[['Nearest Official Helpline','निकटतम आधिकारिक हेल्पलाइन','जवळची अधिकृत हेल्पलाइन'],['Emergency: dial 112 (police, fire, ambulance). Ambulance: 108. Disaster information: NDMA 1078. Check NDMA SACHET and IMD for official alerts.','आपात स्थिति: 112 डायल करें (पुलिस, फायर, एम्बुलेंस)। एम्बुलेंस: 108। आपदा जानकारी: NDMA 1078। आधिकारिक अलर्ट के लिए NDMA SACHET और IMD देखें।','आणीबाणी: 112 डायल करा (पोलीस, अग्निशमन, रुग्णवाहिका). रुग्णवाहिका: 108. आपत्ती माहिती: NDMA 1078. अधिकृत अलर्टसाठी NDMA SACHET व IMD पाहा.']]};
+const WX=[' Verified now: the Jalgaon Rural tanker is at 4:00 PM, not 7 AM.',' अभी सत्यापित: जलगांव ग्रामीण में टैंकर शाम 4:00 बजे है, सुबह 7 नहीं।',' आता पडताळलेले: जळगाव ग्रामीणमध्ये टँकर दुपारी 4:00 वाजता आहे, सकाळी 7 नाही.'];
+function getAutonomyTier(p){const l=p.ingest.alert_level,c=p.verify.confidence_score,f=p.verify.conflict_flags.length;
+ if(c<60||f>0)return'TIER_3_HARD_LOCK';if((l==='GREEN'||l==='YELLOW')&&c>=70)return'TIER_1_AUTO';return'TIER_2_HUMAN_GATE'}
+function tierBadge(p){const t=getAutonomyTier(p),l=p.ingest.alert_level;
+ const m=t==='TIER_1_AUTO'?['AUTO-ASSIST • NO DELAY','#15803D']:t==='TIER_2_HUMAN_GATE'?['HUMAN GATE • CRITICAL',l==='RED'?'#B91C1C':'#C2410C']:['LOCKED • VERIFY/HOLD','#475569'];
+ return`<span class="pill" style="background:${m[1]}" title="${t}">${m[0]}</span>`}
+function quickCard(){const L=S.lang,i=LI[L],jg=S.pk.find(x=>x.packet_id==='ALT-NMH-3015'),on=jg&&approved(jg)&&S.ward===jg.ward_id;
+ const hasActive=S.pk.some(p=>approved(p)&&p.ward_id===S.ward);
+ return`<div class="card"><h2>${QN_T[i]}</h2><p class="sub">${QN_S[i]}</p>${hasActive?'':`<div class="row" style="margin-bottom:10px">${LANGS.map(l=>`<button class="btn ${l[0]===L?'k':''}" data-a="lang" data-v="${l[0]}">${l[1]}</button>`).join('')}</div>`}
+ <div class="row">${Object.keys(QN).map(k=>`<button class="btn ${qk===k?'k':''}" style="flex:1;min-width:155px" data-a="quick" data-v="${k}">${QN[k][0][i]}</button>`).join('')}</div>
+ ${qk?`<div class="sms" style="margin-top:10px" role="status">${esc(QN[qk][1][i]+(qk==='water'&&on?WX[i]:''))}</div>`:''}</div>`}
+function coverCard(){const f=cov.fb;
+ return`<div class="card" id="cov" style="border:1.5px solid var(--lime)"><h2>Outside Our 4 Pilot Wards? Request Service for Your Area</h2><p class="sub">Alertify verifies alerts ward by ward. Tell us where you need coverage so we can count demand.</p>
+ <form id="covform"><label class="sub" for="carea">Area / City / Ward / PIN Code</label><input type="text" id="carea" required maxlength="120" value="${esc(cov.area)}" placeholder="e.g. Kothrud, Pune 411038" style="margin-bottom:8px">
+ <label class="sub" for="crisk">Risk Type</label><select id="crisk">${RISKS.map(r=>`<option ${r===cov.risk?'selected':''}>${esc(r)}</option>`).join('')}</select>
+ <button type="submit" class="btn k" style="margin-top:10px">Request service & show safety guidance</button></form>
+ ${f?`<div class="card" style="margin:14px 0 0;border:2px solid var(--lime);background:rgba(163,230,53,.09)" role="status"><div class="pill" style="background:${COL.GREEN}">Outside active verified pilot wards — general India safety guidance</div><h3 style="margin-top:8px">${esc(f.risk_type)} · ${esc(f.area)}</h3><p style="margin:6px 0"><b>Emergency: dial 112</b> (police, fire, ambulance). Official alerts: NDMA SACHET / IMD.</p><ol style="margin:6px 0">${(FB[f.risk_type]||FB['General Safety']).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="sub" style="margin:6px 0 0">Request saved for pilot expansion (${S.coverage_requests.length} total).</p></div>`:''}</div>`}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.pk)return s}catch(e){}
+ const pk=seed(),nowI=new Date().toISOString(),jg=pk.find(x=>x.packet_id==='ALT-NMH-3015');jg.human_gate={status:'APPROVED',reviewer:'Alertify Tier-1 Auto-Assist',decided_iso:nowI,reason:'Verified low-risk advisory — zero human delay'};return{pk,rev:'Insp. R. Deshmukh',coverage_requests:[],audit:[{n:1,ts:nowI,packet_id:'ALT-NMH-3015',action:'AUTO_ASSISTED_LOW_RISK',reviewer:'Alertify Tier-1 Auto-Assist',reason:'Verified low-risk advisory — zero human delay',diff:null}],outbox:[],inbound:[],checks:{},net:navigator.onLine?'online':'off',lastSync:Date.now(),tab:'cmd',role:'resident',lang:'en',sel:pk[0].packet_id,cid:'',ward:pk[0].ward_id,ts:[0,1,2,3].map(()=>new Date().toISOString())}}
+let S=load(),ack=false,editing=false,run=-1,flushing=null,tt,draft=null,saveErr='',gkey='',SPK='',lab={text:'',ward:WARDS[0],run:-1,err:null,block:null},cov={area:'',risk:RISKS[0],fb:null},qk='';
+S.rev=S.rev||'Insp. R. Deshmukh';S.coverage_requests=S.coverage_requests||[];
+if(S.pk.length&&!S.pk.some(p=>p.ward_id===S.ward))S.ward=S.pk[0].ward_id;
+cov={area:'',risk:RISKS[0],fb:S.coverage_requests.length?S.coverage_requests[S.coverage_requests.length-1]:null};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const cur=()=>S.pk.find(p=>p.packet_id===S.sel)||S.pk[0];
+const approved=p=>p.human_gate.status==='APPROVED'||p.human_gate.status==='EDITED_AND_APPROVED';
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+const pill=l=>`<span class="pill" style="background:${COL[l]}">${l}</span>`;
+const spill=s=>`<span class="pill st">${s}</span>`;
+
+function validateAlertPacket(p){const e=[],isO=o=>o&&typeof o==='object'&&!Array.isArray(o),isS=s=>typeof s==='string'&&s.length>0;
+ const keys=(o,a,pa)=>{if(!isO(o)){e.push(pa+' must be an object');return false}Object.keys(o).forEach(k=>{if(!a.includes(k))e.push(pa+'.'+k+' unknown key (additionalProperties:false)')});a.forEach(k=>{if(!(k in o))e.push(pa+'.'+k+' is required')});return true};
+ const en=(v,a,pa)=>{if(!a.includes(v))e.push(pa+' must be one of '+a.join('|'))};
+ if(!keys(p,['packet_id','ward_id','timestamp_iso','expires_iso','ingest','verify','action_plan','human_gate','delivery_payloads'],'packet'))return{ok:false,errors:e};
+ if(!/^ALT-[A-Z]{3}-\d{4}$/.test(p.packet_id))e.push('packet_id must match ALT-XXX-0000');
+ ['ward_id','timestamp_iso','expires_iso'].forEach(k=>{if(!isS(p[k]))e.push(k+' must be a non-empty string')});
+ ['timestamp_iso','expires_iso'].forEach(k=>{if(isNaN(Date.parse(p[k])))e.push(k+' must be ISO-8601')});
+ if(keys(p.ingest,['hazard_type','alert_level','summary','evidence_refs'],'ingest')){
+  en(p.ingest.hazard_type,['FLOOD','HEAT_AQI','WATER_SCARCITY','RUMOR'],'ingest.hazard_type');
+  en(p.ingest.alert_level,['GREEN','YELLOW','ORANGE','RED','HOLD'],'ingest.alert_level');
+  const ev=p.ingest.evidence_refs;if(!Array.isArray(ev)||ev.length<1)e.push('ingest.evidence_refs minItems: 1');else ev.forEach((x,i)=>{const pa='evidence_refs['+i+']';if(keys(x,['source','verified_official','snippet','fetched_iso'],pa)){en(x.source,['CAP_SACHET','IMD','CPCB','MUNICIPAL','CROWD_REPORT'],pa+'.source');if(typeof x.verified_official!=='boolean')e.push(pa+'.verified_official must be boolean');if(!isS(x.snippet))e.push(pa+'.snippet required')}})}
+ if(keys(p.verify,['confidence_score','verdict','score_breakdown','conflict_flags'],'verify')){
+  const c=p.verify.confidence_score;if(typeof c!=='number'||c<0||c>100)e.push('verify.confidence_score must be a number 0–100');
+  en(p.verify.verdict,['VERIFIED','CONFLICT_HOLD','NEEDS_REVIEW'],'verify.verdict');
+  if(!Array.isArray(p.verify.score_breakdown))e.push('verify.score_breakdown must be an array');else{p.verify.score_breakdown.forEach((b,i)=>keys(b,['factor','points'],'score_breakdown['+i+']'));const sm=p.verify.score_breakdown.reduce((a,b)=>a+(+b.points||0),0);if(typeof c==='number'&&sm!==c)e.push('score_breakdown sums to '+sm+' but confidence_score is '+c)}
+  if(!Array.isArray(p.verify.conflict_flags))e.push('verify.conflict_flags must be an array');else p.verify.conflict_flags.forEach(f=>en(f,['SINGLE_SOURCE_RUMOR','CONTRADICTS_OFFICIAL_FEED','STALE_DATA'],'conflict_flag'))}
+ if(keys(p.action_plan,['headline','steps','safe_anchor'],'action_plan')){
+  if(keys(p.action_plan.headline,['en','hi','mr'],'headline'))['en','hi','mr'].forEach(l=>{if(!isS(p.action_plan.headline[l]))e.push('headline.'+l+' required')});
+  if(keys(p.action_plan.steps,ROLES,'steps'))ROLES.forEach(r=>{const s=p.action_plan.steps[r];if(!Array.isArray(s)||s.length!==3||!s.every(isS))e.push('steps.'+r+' must be exactly 3 non-empty strings')});
+  keys(p.action_plan.safe_anchor,['type','label'],'safe_anchor')}
+ if(keys(p.human_gate,['status','reviewer','decided_iso','reason'],'human_gate'))en(p.human_gate.status,STAT,'human_gate.status');
+ if(keys(p.delivery_payloads,['sms_en','sms_hi','sms_mr','web_card_kb'],'delivery_payloads')){
+  const d=p.delivery_payloads;if(!isS(d.sms_en)||gsmLen(d.sms_en)>160)e.push('sms_en must be 1–160 GSM-7 chars (got '+gsmLen(d.sms_en||'')+')');else if(!gsm(d.sms_en))e.push('sms_en contains non-GSM-7 characters');
+  if(!isS(d.sms_hi))e.push('sms_hi required');if(!isS(d.sms_mr))e.push('sms_mr required');if(typeof d.web_card_kb!=='number')e.push('web_card_kb must be a number')}
+ return{ok:!e.length,errors:e};}
+
+const queued=()=>S.outbox.filter(o=>o.status==='QUEUED_OFFLINE');
+function setNet(m){S.net=m;if(m==='online'){S.lastSync=Date.now();if(queued().length)flush()}save();render()}
+function flush(){const q=queued();if(!q.length)return;toast('Syncing '+q.length+' queued check-in(s)…');
+ q.forEach((o,i)=>setTimeout(()=>{if(S.net!=='online')return;flushing=o.id;o.status='SYNCED';o.synced_iso=new Date().toISOString();S.inbound.push({id:o.id,packet_id:o.packet_id,type:o.type,landmark:o.landmark,ts:o.synced_iso});S.lastSync=Date.now();save();render();
+  if(i===q.length-1)setTimeout(()=>{flushing=null;toast('Outbox flushed — all synced');render()},500)},350*(i+1)))}
+window.addEventListener('online',()=>setNet('online'));window.addEventListener('offline',()=>setNet('off'));
+
+function decide(p,status,reason,diff,act,rv,keepWard){p.human_gate={status,reviewer:rv||S.rev,decided_iso:new Date().toISOString(),reason:reason||''};
+ S.audit.push({n:S.audit.length+1,ts:p.human_gate.decided_iso,packet_id:p.packet_id,action:act||status,reviewer:rv||S.rev,reason:reason||'—',diff:diff||null});
+ if(approved(p)&&!keepWard)S.ward=p.ward_id;ack=false;editing=false;draft=null;saveErr='';save();toast('Logged: '+(act||status)+' · '+p.packet_id);render()}
+const A={
+ tab:v=>{S.tab=v;save();render()},net:v=>setNet(v),sel:v=>{S.sel=v;const p=S.pk.find(x=>x.packet_id===v);if(p){S.ward=p.ward_id;S.cid=approved(p)?p.packet_id:''}ack=false;editing=false;draft=null;saveErr='';save();render()},
+ rerun(){if(run>=0)return;run=0;render();const iv=setInterval(()=>{S.ts[run]=new Date().toISOString();run++;if(run>=4){clearInterval(iv);run=-1;save()}render()},300)},
+ edit(){editing=!editing;draft=null;saveErr='';render()},
+ approve(){decide(cur(),'APPROVED','Primary sources checked')},
+ saveEdit(){const p=cur(),st=[0,1,2].map(i=>$('#es'+i).value.trim()),sm=$('#esm').value.trim();draft={st,sm};
+  const t=JSON.parse(JSON.stringify(p));t.action_plan.steps.resident=st;t.delivery_payloads.sms_en=sm;
+  const er=validateAlertPacket(t).errors.slice();if(st.some(x=>!x))er.push('All 3 steps are required');
+  if(er.length){saveErr='Save blocked — '+er.join(' • ');return render()}
+  const diff={before:{steps:p.action_plan.steps.resident.slice(),sms_en:p.delivery_payloads.sms_en},after:{steps:st,sms_en:sm}};
+  p.action_plan.steps.resident=st;p.delivery_payloads.sms_en=sm;decide(p,'EDITED_AND_APPROVED','Edited by coordinator',diff)},
+ reject(){const r=$('#rr').value;if(!r)return toast('Choose a rejection reason');const n=$('#rn').value.trim();decide(cur(),'REJECTED',r+(n?' — '+n:''))},
+ role:v=>{S.role=v;save();render()},lang:v=>{S.lang=v;save();render()},
+ tick(i){const k=S.cid+'|'+S.role,a=S.checks[k]||[false,false,false];a[i]=!a[i];S.checks[k]=a;save();render()},
+ ping(t){const lm=($('#lm')||{}).value||'';const o={id:'CI-'+Date.now().toString(36).toUpperCase(),packet_id:S.cid,type:t,landmark:lm.trim(),ts:new Date().toISOString(),status:'QUEUED_OFFLINE'};
+  if(S.net==='online'){o.status='SYNCED';o.synced_iso=o.ts;S.inbound.push({id:o.id,packet_id:o.packet_id,type:t,landmark:o.landmark,ts:o.ts});toast('Sent to coordinator ✓')}else toast('No network — saved in Outbox, will send when online');
+  S.outbox.push(o);save();render()},
+ retry(){if(S.net!=='online')return toast('Still not online — switch to Online 4G');if(!queued().length)return toast('Outbox already empty');flush()},
+ resetPkt(v){const p=S.pk.find(x=>x.packet_id===v);p.human_gate={status:'PENDING_REVIEW',reviewer:'',decided_iso:null,reason:''};save();toast(v+' reset to PENDING_REVIEW');render()},
+ inject(){const id='ALT-NMH-9'+String(S.pk.length+1).padStart(3,'0'),r=rumor(id);S.pk.push(r);S.sel=id;S.ward=r.ward_id;S.cid='';save();toast('Rumor packet '+id+' injected');render()},
+ oop(){S.tab='cit';save();render();setTimeout(()=>{const e=$('#cov');if(e){const h=$('header'),off=h&&getComputedStyle(h).position==='sticky'?h.offsetHeight:0;window.scrollTo({top:Math.max(0,e.getBoundingClientRect().top+window.scrollY-off-14),behavior:'smooth'});const inp=$('#carea');if(inp)inp.focus({preventScroll:true})}},60)},
+ goJal(){const j=S.pk.find(x=>x.packet_id==='ALT-NMH-3015');if(!j||!approved(j))return toast('Jalgaon advisory is not active');S.ward=j.ward_id;S.cid=j.packet_id;S.sel=j.packet_id;save();render()},
+ auto(){const p=cur();if(getAutonomyTier(p)!=='TIER_1_AUTO')return toast('Not a Tier-1 packet');decide(p,'APPROVED','Verified low-risk advisory — zero human delay',null,'AUTO_ASSISTED_LOW_RISK','Alertify Tier-1 Auto-Assist')},
+ recall(){const p=cur(),n=(($('#rcn')||{}).value||'').trim();decide(p,'REJECTED',n||'Recalled by coordinator',null,'OVERRIDDEN_RECALLED')},
+ quick(v){qk=qk===v?'':v;render()},
+ covsub(){const a=(cov.area||'').trim().slice(0,120);if(!a)return toast('Enter your area, city, ward or PIN code');
+  const r={id:'COV-'+Date.now().toString(36).toUpperCase(),area:a,risk_type:cov.risk,ts:new Date().toISOString()};S.coverage_requests.push(r);cov.fb=r;cov.area='';save();toast('Request saved: '+a);render()},
+ pin:v=>A.sel(v),print(){window.print()},
+ speak(){if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return toast('Read Aloud is not supported on this browser');
+  const lg={en:'en-IN',hi:'hi-IN',mr:'mr-IN'}[S.lang],u=new SpeechSynthesisUtterance(SPK);u.lang=lg;
+  const v=speechSynthesis.getVoices().find(x=>x.lang.replace('_','-').toLowerCase()===lg.toLowerCase());if(v)u.voice=v;else if(lg!=='en-IN')toast('No '+lg+' voice installed — device default will read it');
+  speechSynthesis.cancel();speechSynthesis.speak(u)},
+ csv(){const q=v=>{v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+  const rows=[['n','time_iso','packet_id','decision','reviewer','reason','before_steps','after_steps','before_sms','after_sms']].concat(S.audit.map(a=>[a.n,a.ts,a.packet_id,a.action,a.reviewer,a.reason,a.diff?a.diff.before.steps.join(' | '):'',a.diff?a.diff.after.steps.join(' | '):'',a.diff?a.diff.before.sms_en:'',a.diff?a.diff.after.sms_en:'']));
+  const b=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='alertify_audit_log.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),500);toast('Audit CSV exported ('+S.audit.length+' rows)')},
+ fillOff(){lab.text='IMD Mumbai RED ALERT: Extremely heavy rainfall very likely in next 6 hours with waterlogging in low-lying areas. Avoid underpasses. Source: SACHET CAP.';lab.ward=WARDS[0];render()},
+ fillRum(){lab.text='URGENT!! Dam gate opened near Nashik riverfront, EVACUATE IMMEDIATELY!! Forward to everyone, share with all. Very urgent.';lab.ward=WARDS[3];render()},
+ analyze(){if(!lab.text.trim())return toast('Paste an alert or forward first');lab.run=0;lab.err=null;render();const iv=setInterval(()=>{lab.run++;if(lab.run>=4){clearInterval(iv);finishAnalyze()}else render()},300)},
+ block(){const b=JSON.parse(JSON.stringify(S.pk[0]));b.delivery_payloads.sms_en=('EVACUATE NOW - FLOOD IN YOUR AREA! ').repeat(6).slice(0,210);b.ingest.evidence_refs=[];b.hallucinated_field='AI says 100% safe';
+  const r=validateAlertPacket(b);lab.block=r.errors;toast('Broken packet blocked — '+r.errors.length+' schema errors');render()},
+ resetAll(){lab={text:'',ward:WARDS[0],run:-1,err:null,block:null};cov={area:'',risk:RISKS[0],fb:null};qk='';try{localStorage.removeItem(KEY)}catch(e){}S=load();ack=false;editing=false;draft=null;saveErr='';toast('Demo state reset');render()}};
+document.addEventListener('submit',e=>{if(e.target.id==='covform'){e.preventDefault();A.covsub()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('g[data-a]')){e.preventDefault();A[e.target.dataset.a](e.target.dataset.v)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='cward')lab.ward=t.value;if(t.id==='crisk')cov.risk=t.value;if(t.dataset.c==='ack'){ack=t.checked;render()}
+ if(t.dataset.c==='ward'){const w=t.value;S.ward=w;const ap=S.pk.find(p=>p.ward_id===w&&approved(p)),m=ap||S.pk.find(p=>p.ward_id===w);if(m){S.sel=m.packet_id;S.cid=ap?ap.packet_id:''}else S.cid='';ack=false;editing=false;draft=null;saveErr='';save();render()}
+ if(t.dataset.c==='cid'){S.cid=t.value;S.sel=t.value;ack=false;editing=false;draft=null;saveErr='';save();render()}
+ if(t.dataset.c==='sel'){A.sel(t.value)}});
+document.addEventListener('input',e=>{if(e.target.id==='rev'){S.rev=e.target.value;save()}if(e.target.id==='ctext')lab.text=e.target.value;if(e.target.id==='carea')cov.area=e.target.value;if(e.target.id==='gkey')gkey=e.target.value;if(e.target.id==='esm'){const m=$('#esmc');if(m){m.textContent=gsmLen(e.target.value)+'/160';m.style.color=gsmLen(e.target.value)>160?'var(--r)':'var(--lime)'}}});
+
+function vCmd(){const p=cur(),tier=getAutonomyTier(p),v=p.verify,ig=p.ingest,hg=p.human_gate,done=hg.status!=='PENDING_REVIEW',flags=v.conflict_flags.length>0,blocked=!ack||v.confidence_score<60||flags;
+ const sc=v.confidence_score>=80?COL.GREEN:v.confidence_score>=60?COL.YELLOW:COL.RED;
+ return`<div class="grid"><div>${mapCard()}<div class="card"><h3>Active Packets</h3>${S.pk.map(x=>`<button class="pk" style="border-left-color:${COL[x.ingest.alert_level]}" data-a="sel" data-v="${x.packet_id}" aria-pressed="${x.packet_id===p.packet_id}"><span style="color:${COL[x.ingest.alert_level]};margin-top:2px">${IC(HZ[x.ingest.hazard_type],22)}</span><span style="flex:1;min-width:0"><b>${x.packet_id}</b><br><span class="sub">${esc(x.ward_id)}</span><div class="row" style="gap:5px;margin-top:6px">${pill(x.ingest.alert_level)}${spill(x.human_gate.status)}${tierBadge(x)}</div></span></button>`).join('')}</div></div>
+ <div><div class="card" style="border-top:4px solid ${COL[ig.alert_level]}"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="flex:1;min-width:220px"><h2><span style="color:${COL[ig.alert_level]}">${IC(HZ[ig.hazard_type],24)}</span> ${p.packet_id} ${pill(ig.alert_level)} ${tierBadge(p)}</h2><div class="sub">${esc(p.ward_id)} · issued ${ist(p.timestamp_iso)} IST · expires ${ist(p.expires_iso)} IST</div></div><button class="btn k" data-a="rerun" ${run>=0?'disabled':''}>${run>=0?'Running…':'Re-run Agents'}</button></div>
+ <p style="margin:10px 0 6px">${esc(ig.summary)}</p>
+ <div class="steps">${AG.map((a,i)=>`<div class="stp ${run<0||i<run?'done':i===run?'act':''}"><b>${i+1}. ${a}</b><br><span class="sub">${run>=0&&i>=run?(i===run?'running…':'waiting'):'done '+ist(S.ts[i])}</span></div>`).join('')}</div></div>
+ <div class="card"><h2>Evidence Sources</h2>${ig.evidence_refs.map(x=>`<div class="ev ${x.verified_official?'':'u'}"><div class="row" style="margin-bottom:4px"><b>${x.source}</b><span class="pill" style="background:${x.verified_official?COL.GREEN:COL.HOLD}">${x.verified_official?'✓ verified_official':'verified_official: false'}</span><span class="sub">${ist(x.fetched_iso)} IST</span></div>${esc(x.snippet)}</div>`).join('')}</div>
+ <div class="card"><h2>VerifyAgent Confidence</h2><div class="row"><b style="font-size:28px;color:${sc};font-variant-numeric:tabular-nums">${v.confidence_score}/100</b><span class="pill" style="background:${sc}">${v.verdict}</span></div>
+ <div class="bar" role="meter" aria-valuenow="${v.confidence_score}" aria-valuemin="0" aria-valuemax="100"><i style="width:${v.confidence_score}%;background:${sc}"></i></div>
+ <ul style="margin:8px 0;padding-left:20px">${v.score_breakdown.map(b=>`<li>${esc(b.factor)}: <b style="color:${b.points<0?COL.RED:COL.GREEN}">${b.points>0?'+':''}${b.points}</b></li>`).join('')}</ul><div class="sub">Sum: ${v.score_breakdown.map(b=>b.points).join(' ').replace(/ /g,' + ').replace(/\+ -/g,'- ')} = <b>${v.score_breakdown.reduce((a,b)=>a+b.points,0)}</b> (confidence_score ${v.confidence_score})</div>
+ ${flags?`<div class="warn">⚠ CONFLICT FLAGS: ${v.conflict_flags.join(' · ')} — dispatch is locked.</div>
+ <div class="bad"><b>Why blind AI auto-broadcast is dangerous</b><br><s>"EMERGENCY DAM GATE OPENED — EVACUATE IMMEDIATELY" → pushed to ~41,000 phones in Nashik Riverfront</s><br>Real data says release is routine. Result: panic on riverside roads, bridge crush risk, and public trust lost for the next real alert. The human gate stops this.</div>`:''}</div>
+ <div class="card"><h2>Human Approval Gate</h2>
+ ${done?`<div class="warn" style="background:rgba(163,230,53,.1);border-color:var(--lime);border-left-color:var(--lime);color:#ECFCCB">Decision recorded: ${spill(hg.status)} by ${esc(hg.reviewer)} at ${ist(hg.decided_iso)} IST. ${esc(hg.reason)}<br><span class="sub">Reset the packet in Scenario Lab to review again.</span></div>${tier==='TIER_1_AUTO'&&approved(p)?`<div class="row" style="margin-top:8px"><input type="text" id="rcn" placeholder="Recall note (optional)" style="flex:1;min-width:200px"><button class="btn d" data-a="recall">Override / Recall</button></div>`:''}`:`
+ <label for="rev" class="sub">Reviewer name</label><input type="text" id="rev" value="${esc(S.rev)}">
+ <label class="chk ${ack?'on':''}" style="margin-top:10px"><input type="checkbox" data-c="ack" ${ack?'checked':''}><span>I have checked the primary source evidence references.</span></label>
+ ${blocked&&(v.confidence_score<60||flags)?`<div class="warn">Approve is disabled: ${v.confidence_score<60?'confidence below 60':''}${flags?' conflict flags present':''}.</div>`:''}
+ ${tier==='TIER_1_AUTO'?`<div class="row" style="margin-bottom:8px"><button class="btn p" data-a="auto">Apply Tier-1 Auto-Assist (no delay)</button></div>`:tier==='TIER_3_HARD_LOCK'?`<div class="warn">Tier 3 hard lock: Approve is disabled. Reject only.</div>`:''}<div class="row"><button class="btn p" data-a="approve" ${blocked?'disabled':''}>Approve & Dispatch</button>${tier==='TIER_3_HARD_LOCK'?'':`<button class="btn" data-a="edit" aria-pressed="${editing}">${editing?'Cancel edit':'Edit & Approve'}</button>`}</div>
+ ${editing?`<div style="margin-top:12px"><h3>Edit citizen steps (Resident)</h3>${(draft?draft.st:p.action_plan.steps.resident).map((s,i)=>`<textarea id="es${i}" aria-label="Step ${i+1}">${esc(s)}</textarea>`).join('<div style="height:6px"></div>')}<h3 style="margin-top:10px">English SMS <span id="esmc" class="sub">${gsmLen(draft?draft.sm:p.delivery_payloads.sms_en)}/160</span></h3><textarea id="esm">${esc(draft?draft.sm:p.delivery_payloads.sms_en)}</textarea>${saveErr?`<div class="bad" role="alert">${esc(saveErr)}</div>`:''}<button class="btn p" style="margin-top:8px" data-a="saveEdit" ${blocked?'disabled':''}>Save edits & Approve</button></div>`:''}
+ <h3 style="margin-top:16px">Reject as false alarm</h3><div class="row"><select id="rr" style="flex:1;min-width:190px"><option value="">Select reason…</option><option>UNVERIFIED_RUMOR</option><option>CONFLICTS_WITH_OFFICIAL</option><option>DUPLICATE_OR_STALE</option></select><input type="text" id="rn" placeholder="Optional note" style="flex:1.2;min-width:190px"><button class="btn d" data-a="reject">Reject</button></div>`}</div>
+ <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Audit Log <span class="sub">append-only · saved in localStorage</span></h2><button class="btn" data-a="csv">Export Audit CSV</button></div><div class="tw"><table><tr><th>#</th><th>Time (IST)</th><th>Packet</th><th>Decision</th><th>Reviewer</th><th>Reason / diff</th></tr>
+ ${S.audit.length?S.audit.slice().reverse().map(a=>`<tr><td class="nw">${a.n}</td><td class="nw">${ist(a.ts)}</td><td class="nw mono">${a.packet_id}</td><td class="nw mono">${a.action}</td><td>${esc(a.reviewer)}</td><td>${esc(a.reason)}${a.diff?`<br><span class="sub">BEFORE: ${esc(a.diff.before.steps.join(' | '))} / SMS: ${esc(a.diff.before.sms_en)}<br>AFTER: ${esc(a.diff.after.steps.join(' | '))} / SMS: ${esc(a.diff.after.sms_en)}</span>`:''}</td></tr>`).join(''):'<tr><td colspan="6" class="sub">No decisions yet.</td></tr>'}</table></div></div></div></div>`}
+
+function vCit(){return vCit0()+quickCard()+coverCard()}
+function vCit0(){const list=S.pk.filter(p=>approved(p)&&p.ward_id===S.ward);
+ if(!list.length)return`<div class="card" style="border:2px solid var(--lime);background:rgba(163,230,53,.08);text-align:center;padding:30px"><div style="color:var(--lime)">${IC('check',48)}</div><h2 style="color:#ECFCCB;justify-content:center;margin-top:6px">No active emergency alerts approved for this ward</h2><p class="sub">Only alerts approved by a human coordinator appear here. Active ward: <b>${esc(S.ward)}</b></p><div class="row" style="justify-content:center;margin-top:12px"><button class="btn k" data-a="tab" data-v="cmd">Go to Command Gate</button>${(()=>{const j=S.pk.find(x=>x.packet_id==='ALT-NMH-3015');return j&&approved(j)?'<button class="btn p" data-a="goJal">Open live Jalgaon Rural advisory</button>':''})()}</div></div>`;
+ if(!list.some(p=>p.packet_id===S.cid))S.cid=list[0].packet_id;const p=list.find(x=>x.packet_id===S.cid),L=S.lang,U=UI[L],k=S.cid+'|'+S.role,ck=S.checks[k]||[false,false,false],lvl=p.ingest.alert_level,sms=p.delivery_payloads['sms_'+L];
+ const tl=(TR[p.packet_id]||{})[L],edited=p.human_gate.status==='EDITED_AND_APPROVED'&&S.role==='resident',steps=(tl&&tl[S.role]&&!edited)?tl[S.role]:p.action_plan.steps[S.role],anchor=(tl&&tl.anchor)||p.action_plan.safe_anchor.label;
+ SPK=p.action_plan.headline[L]+'. '+steps.map((x,i)=>(i+1)+'. '+x).join('. ')+'. '+U.anchor+': '+anchor;
+ return`${list.length>1?`<div class="card"><label class="sub" for="cid">Approved alerts</label><select id="cid" data-c="cid">${list.map(x=>`<option value="${x.packet_id}" ${x.packet_id===S.cid?'selected':''}>${x.packet_id} — ${esc(x.ward_id)}</option>`).join('')}</select></div>`:''}
+ <div class="card" style="border:2px solid ${COL[lvl]}"><div class="row"><span style="color:${COL[lvl]}">${IC(HZ[p.ingest.hazard_type],38)}</span>${pill(lvl)}<span class="sub">${p.packet_id} · expires ${ist(p.expires_iso)} IST</span></div>
+ <h2 style="font-size:26px;color:#fff;margin-top:8px">${esc(p.action_plan.headline[L])}</h2><div class="sms">${esc(sms)}</div>
+ <div class="row" style="margin:12px 0">${LANGS.map(l=>`<button class="btn ${l[0]===L?'k':''}" data-a="lang" data-v="${l[0]}">${l[1]}</button>`).join('')}<button class="btn" data-a="speak">🔊 ${U.read}</button></div>
+ <div class="row" style="margin-bottom:10px">${ROLES.map(r=>`<button class="btn ${r===S.role?'k':''}" data-a="role" data-v="${r}">${U[r]}</button>`).join('')}</div>
+ ${steps.map((x,i)=>`<label class="chk ${ck[i]?'on':''}" style="font-size:16.5px;font-weight:700"><input type="checkbox" ${ck[i]?'checked':''} data-a="tick" data-v="${i}"><span>${i+1}. ${esc(x)}</span></label>`).join('')}
+ <p style="margin:12px 0"><span class="badge" style="background:${COL.GREEN}">${IC('check',15)} ${U.anchor}</span> <b style="margin-left:6px">${esc(anchor)}</b></p>
+ <input type="text" id="lm" placeholder="${esc(U.ph)}" style="margin-bottom:10px"><div class="row"><button class="btn p big" data-a="ping" data-v="SAFE">${U.safe}</button><button class="btn d big" data-a="ping" data-v="NEED_HELP">${U.help}</button></div>
+ <p class="sub" style="margin:8px 0 0">${S.net==='online'?U.on:U.off}</p></div>`}
+function vSms(){const p=cur(),d=p.delivery_payloads,en=d.sms_en,el=gsmLen(en),json=new Blob([JSON.stringify(p)]).size,uni=l=>{const n=d['sms_'+l].length;return[n,n<=70?1:Math.ceil(n/67)]};
+ const box=l=>{const[n,s]=uni(l);return`<div class="card"><h3>${l==='hi'?'हिंदी':'मराठी'} SMS · Unicode (UTF-16)</h3><div class="sms">${esc(d['sms_'+l])}</div><p style="margin:10px 0 0"><b>${n}</b> chars · <b>${s}</b> segment(s) <span class="pill" style="background:${s===1?COL.GREEN:COL.YELLOW}">${s===1?'1 SEGMENT':'MULTIPART'}</span><br><span class="sub">70 chars fit one segment; concatenated parts carry 67 each.</span></p></div>`};
+ return`<div class="card"><label class="sub" for="sel">Packet</label><select id="sel" data-c="sel">${S.pk.map(x=>`<option value="${x.packet_id}" ${x.packet_id===p.packet_id?'selected':''}>${x.packet_id} — ${esc(x.ward_id)}</option>`).join('')}</select></div>
+ <div class="g3"><div class="card"><h3>Rich web card</h3><b style="font-size:28px;font-variant-numeric:tabular-nums">≈ ${(d.web_card_kb+json/1024).toFixed(0)} KB</b><p class="sub">Maps, fonts and images (${d.web_card_kb} KB) + ${(json/1024).toFixed(1)} KB JSON packet. Needs 4G.</p></div>
+ <div class="card"><h3>English SMS · GSM-7</h3><div class="sms">${esc(en)}</div><div class="bar"><i style="width:${Math.min(100,el/1.6)}%;background:${el<=160?(el>140?COL.YELLOW:COL.GREEN):COL.RED}"></i></div><b>${el}/160</b> <span class="pill" style="background:${el<=160?COL.GREEN:COL.RED}">${el<=160?'PASS · 1 SEGMENT':'FAIL'}</span> ${gsm(en)?'':'<span class="pill" style="background:'+COL.YELLOW+'">non-GSM chars</span>'}<p class="sub" style="margin:6px 0 0">${new Blob([en]).size} bytes on the wire.</p></div>${box('hi')}${box('mr')}</div>
+ <div class="card pw"><div class="row nop" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Noticeboard Poster Preview</h2><button class="btn k" data-a="print">Print Poster</button></div><div class="poster">${IC(HZ[p.ingest.hazard_type],68)}<h2>${esc(p.action_plan.headline.en)}</h2><div>${esc(p.ward_id)} · ${p.ingest.alert_level}${approved(p)?'':' · NOT APPROVED — DO NOT PRINT'}</div><ol>${p.action_plan.steps.resident.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div style="border-top:3px solid #07090D;padding-top:10px;font-weight:800">${esc(p.action_plan.safe_anchor.label)}</div></div></div>
+ <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Offline Outbox Queue</h2><button class="btn k" data-a="retry">Retry Sync</button></div><div class="tw"><table><tr><th>ID</th><th>Packet</th><th>Type</th><th>Landmark</th><th>Time</th><th>Status</th></tr>${S.outbox.length?S.outbox.slice().reverse().map(o=>`<tr class="${flushing===o.id?'flash':''}"><td class="nw mono">${o.id}</td><td class="nw mono">${o.packet_id}</td><td class="nw">${o.type}</td><td>${esc(o.landmark)||'—'}</td><td class="nw">${ist(o.ts)}</td><td class="nw"><span class="pill" style="background:${o.status==='SYNCED'?COL.GREEN:COL.YELLOW}">${o.status}</span></td></tr>`).join(''):'<tr><td colspan="6" class="sub">No check-ins yet. Use "I\'m Safe" in the Citizen tab.</td></tr>'}</table></div></div>`}
+
+function vLab(){const p=cur(),r=validateAlertPacket(p),n=S.inbound.filter(i=>i.type==='SAFE').length,h=S.inbound.length-n,B=lab.block;
+ return`<div class="card"><h2>Scenario Lab</h2><div class="g3">${S.pk.map(x=>`<div class="card" style="margin:0;border-left:4px solid ${COL[x.ingest.alert_level]};background:rgba(14,19,27,.76)"><div class="row" style="margin-bottom:4px"><span style="color:${COL[x.ingest.alert_level]}">${IC(HZ[x.ingest.hazard_type],20)}</span><b>${x.packet_id}</b>${pill(x.ingest.alert_level)}</div><div class="sub" style="margin-bottom:6px">${esc(x.ward_id)}</div>${spill(x.human_gate.status)}<br><button class="btn" style="margin-top:10px" data-a="resetPkt" data-v="${x.packet_id}">Reset to PENDING_REVIEW</button></div>`).join('')}</div>
+ <div class="row" style="margin-top:14px"><button class="btn k" data-a="inject">Inject fresh rumor packet</button><button class="btn d" data-a="resetAll">Reset Demo State</button></div></div>
+ <div class="card"><h2>Custom Alert / Rumor Analyzer</h2><p class="sub">Local rule-based agents compare official source tokens with panic and forward cues.</p>
+ <label class="sub" for="ctext">Paste Any Alert or WhatsApp Forward</label><textarea id="ctext" style="min-height:110px;margin-bottom:8px">${esc(lab.text)}</textarea>
+ <label class="sub" for="cward">Ward</label><select id="cward">${WARDS.map(w=>`<option ${w===lab.ward?'selected':''}>${esc(w)}</option>`).join('')}</select>
+ <div class="row" style="margin:10px 0"><button class="btn" data-a="fillOff">Quick-fill: IMD alert</button><button class="btn" data-a="fillRum">Quick-fill: viral rumor</button></div>
+ <details><summary class="sub" style="min-height:40px;display:flex;align-items:center;cursor:pointer">Live Gemini API Key (optional)</summary><input type="password" id="gkey" autocomplete="off" placeholder="Used only on Online 4G; otherwise the local parser runs" value="${esc(gkey)}"></details>
+ <div class="steps" style="margin-bottom:10px">${AG.map((a,i)=>`<div class="stp ${lab.run<0?'':i<lab.run?'done':i===lab.run?'act':''}"><b>${i+1}. ${a}</b></div>`).join('')}</div>
+ <button class="btn k" data-a="analyze" ${lab.run>=0?'disabled':''}>Analyze & send to Command Gate</button>
+ ${lab.err?`<div class="bad" role="alert"><b>SCHEMA FAIL — packet blocked</b><ul>${lab.err.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}</div>
+ <div class="card"><h2>Schema Guardrail Fail Test</h2><p class="sub">Runs a deliberately malformed AI packet through validateAlertPacket().</p><button class="btn d" data-a="block">Test Broken AI Output (Block Test)</button>
+ ${B?`<div class="bad" role="alert"><b>REJECTED — SCHEMA FAIL (${B.length} errors)</b><ul>${B.map(e=>`<li>${esc(e)}</li>`).join('')}</ul><b>Queue result: refused. Packets in Command Gate unchanged (${S.pk.length}).</b></div>`:''}</div>
+ <div class="card"><h2>Pilot Expansion Demand <span class="sub">${S.coverage_requests.length} total</span></h2><div class="tw"><table><tr><th>Area</th><th>Risk type</th><th>Submitted (IST)</th></tr>${S.coverage_requests.length?S.coverage_requests.slice().reverse().map(c=>`<tr><td>${esc(c.area)}</td><td class="nw">${esc(c.risk_type)}</td><td class="nw">${istf(c.ts)}</td></tr>`).join(''):'<tr><td colspan="3" class="sub">No requests yet. Use "Outside pilot area?" in the header.</td></tr>'}</table></div></div>
+ <div class="card"><h2>Schema Audit · ${p.packet_id}</h2><div class="row" style="margin-bottom:8px"><select id="sel" data-c="sel" style="max-width:340px">${S.pk.map(x=>`<option value="${x.packet_id}" ${x.packet_id===p.packet_id?'selected':''}>${x.packet_id}</option>`).join('')}</select><span class="badge" style="background:${r.ok?COL.GREEN:COL.RED}">${r.ok?'SCHEMA PASS':'SCHEMA FAIL'}</span></div>
+ ${r.ok?'':`<ul>${r.errors.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`}<p class="sub">All packets: ${S.pk.map(x=>x.packet_id+' '+(validateAlertPacket(x).ok?'✓':'✗')).join(' · ')}</p>
+ <details><summary class="btn" style="display:inline-flex">Inspect JSON</summary><pre>${esc(JSON.stringify(p,null,2))}</pre></details></div>
+ <div class="card"><h2>Inbound Citizen Check-in Log</h2><div class="row" style="margin-bottom:10px"><span class="badge" style="background:${COL.GREEN}">Safe: ${n}</span><span class="badge" style="background:${COL.RED}">Need Help: ${h}</span></div><div class="tw"><table><tr><th>ID</th><th>Packet</th><th>Type</th><th>Landmark</th><th>Received (IST)</th></tr>${S.inbound.length?S.inbound.slice().reverse().map(i=>`<tr><td class="nw mono">${i.id}</td><td class="nw mono">${i.packet_id}</td><td class="nw">${i.type}</td><td>${esc(i.landmark)||'—'}</td><td class="nw">${ist(i.ts)}</td></tr>`).join(''):'<tr><td colspan="5" class="sub">Nothing received yet.</td></tr>'}</table></div></div>`}
+
+function render(){document.body.classList.toggle('g2',S.net==='2g');
+ const ws=[...new Set(S.pk.map(p=>p.ward_id))],wsig=ws.join('\x1f'),wEl=$('#ward');
+ if(wEl.dataset.sig!==wsig){wEl.innerHTML=ws.map(w=>`<option value="${esc(w)}">${esc(w)}</option>`).join('');wEl.dataset.sig=wsig}
+ if(wEl.value!==S.ward)wEl.value=S.ward;
+ $('#netseg').innerHTML=[['online','Online 4G'],['2g','2G Lite'],['off','Offline']].map(n=>`<button data-a="net" data-v="${n[0]}" aria-pressed="${S.net===n[0]}">${n[0]==='off'?IC('signal',15):''}${n[1]}</button>`).join('');
+ const q=queued().length;$('#ob').className='badge ob'+(q?' n':'');$('#ob').textContent='Outbox Pending: '+q;
+ $('#rib').innerHTML=S.net==='2g'?ribbon2g():S.net==='off'?`<div class="rib a">OFFLINE — SERVING LOCAL CACHE (last synced ${ist(S.lastSync)} IST)</div>`:'';
+ const pend=S.pk.filter(p=>p.human_gate.status==='PENDING_REVIEW').length,appr=S.pk.filter(p=>approved(p)&&p.ward_id===S.ward).length;
+ $('#nav').innerHTML=TABS.map(t=>`<button data-a="tab" data-v="${t[0]}" aria-pressed="${S.tab===t[0]}">${t[1]}${t[0]==='cmd'?`<span class="nb" style="background:var(--dew)" title="Pending review">${pend}</span>`:t[0]==='cit'?`<span class="nb" style="background:var(--lime)" title="Approved alerts">${appr}</span>`:''}</button>`).join('');
+ $('#app').innerHTML={cmd:vCmd,cit:vCit,sms:vSms,lab:vLab}[S.tab]()}
+render();
+</script></body></html>
