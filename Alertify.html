@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alertify — SafeSOS Command Console</title>
+  <link rel="icon" type="image/jpeg" href="file:///C:/Users/tirth/Downloads/WhatsApp%20Image%202026-12-21%20at%2016.21.32.jpeg" />
+  <style>
+    :root {
+      --bg: #05070a;
+      --panel: #0b0f14;
+      --panel-2: #111720;
+      --border: #1e2833;
+      --text: #f3f6fa;
+      --muted: #8b98a6;
+      --lime: #b7f34b;
+      --lime-dark: #84cc16;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --orange: #f97316;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* === 1. OPENING SPLASH SCREEN === */
+    #splash {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(700px 380px at 50% 42%, rgba(183,243,75,.14), transparent 65%), #020305;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 18px; transition: opacity .4s ease, visibility .4s ease;
+    }
+    #splash.done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-logo-wrap {
+      width: 132px; height: 132px; border-radius: 22px; overflow: hidden;
+      border: 2px solid rgba(183,243,75,.55);
+      box-shadow: 0 0 36px rgba(183,243,75,.45), 0 0 70px rgba(239,68,68,.2);
+      display: flex; align-items: center; justify-content: center; background: #090d12;
+      animation: pulseLogo 1.4s ease-in-out infinite alternate;
+    }
+    .splash-logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    @keyframes pulseLogo { from { transform: scale(.96); } to { transform: scale(1.03); } }
+    .splash-title { font-size: 28px; font-weight: 900; letter-spacing: .16em; color: #fff; }
+    .splash-sub { font-size: 11px; font-weight: 700; letter-spacing: .16em; color: var(--muted); text-transform: uppercase; margin-top: -10px; }
+    .cyl-wrap {
+      width: min(440px, 84vw); height: 26px; border-radius: 999px;
+      background: linear-gradient(180deg, #0b1018 0%, #1a2230 35%, #070a10 100%);
+      border: 1px solid rgba(226,232,240,.28);
+      box-shadow: inset 0 5px 10px rgba(0,0,0,.85), inset 0 -2px 5px rgba(255,255,255,.12);
+      padding: 4px; overflow: hidden;
+    }
+    .cyl-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(180deg, #ecfccb 0%, #b7f34b 35%, #65a30d 75%, #365314 100%);
+      box-shadow: 0 0 16px rgba(183,243,75,.75);
+      transition: width .04s linear;
+    }
+    .splash-pct { font-family: ui-monospace, monospace; font-size: 15px; font-weight: 800; color: var(--lime); }
+
+    /* === 2. LOGIN SCREEN === */
+    #login-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: radial-gradient(600px 360px at 50% 30%, rgba(183,243,75,.08), transparent 70%), var(--bg);
+    }
+    .login-card {
+      width: 100%; max-width: 420px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 16px; padding: 28px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.65);
+    }
+    .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .login-brand img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1px solid rgba(183,243,75,.45); }
+    .role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .role-btn {
+      padding: 9px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--muted); font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .role-btn.active { border-color: var(--lime); color: var(--lime); background: rgba(183,243,75,.08); }
+    label { display: block; font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 12px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; margin-top: 5px; border-radius: 8px;
+      border: 1px solid var(--border); background: #fff; color: #0b0f14; font-size: 13px;
+    }
+    .btn-lime-solid {
+      width: 100%; padding: 11px; margin-top: 18px; border-radius: 8px; border: none;
+      background: var(--lime); color: #05070a; font-size: 13px; font-weight: 900; cursor: pointer;
+    }
+    .btn-lime-solid:hover { background: #caf76f; }
+    .login-hint { margin-top: 12px; font-size: 11px; color: var(--muted); text-align: center; }
+
+    /* === 3. HEADER & SUBNAV === */
+    #app-shell { display: none; min-height: 100vh; flex-direction: column; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      padding: 10px 18px; background: #070a0e; border-bottom: 1px solid var(--border);
+    }
+    .brand-btn {
+      display: flex; align-items: center; gap: 8px; background: none; border: none;
+      color: #fff; font-weight: 900; font-size: 15px; letter-spacing: .1em; cursor: pointer;
+    }
+    .brand-btn img { width: 30px; height: 30px; border-radius: 7px; object-fit: cover; border: 1px solid rgba(183,243,75,.5); }
+    .dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); }
+    .ward-select {
+      flex: 1; min-width: 190px; max-width: 310px; margin: 0; padding: 7px 10px;
+      background: #fff; color: #090d12; font-weight: 700; font-size: 12px; border-radius: 8px;
+    }
+    .pill-outline {
+      padding: 7px 12px; border-radius: 8px; border: 1px solid #2b3947;
+      background: var(--panel); color: #fff; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .net-pills { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .net-pill {
+      padding: 7px 11px; border: none; background: var(--panel); color: var(--muted);
+      font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .net-pill.active { background: var(--lime); color: #05070a; }
+    .outbox-pill {
+      padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--text); font-size: 11px; font-weight: 700;
+    }
+    .subnav {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      padding: 0 18px; background: #070a0e; border-bottom: 1px solid var(--border);
+    }
+    .subtabs { display: flex; gap: 6px; overflow-x: auto; }
+    .subtab {
+      padding: 12px 14px; background: none; border: none; border-bottom: 2px solid transparent;
+      color: var(--muted); font-size: 12px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 7px;
+    }
+    .subtab.active { color: #fff; border-bottom-color: var(--lime); }
+    .cnt-badge {
+      padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 900;
+      background: var(--lime); color: #05070a;
+    }
+    .lang-bar { display: flex; gap: 5px; padding: 6px 0; }
+    .lang-btn {
+      padding: 5px 9px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--muted); font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .lang-btn.active { border-color: var(--lime); color: var(--lime); }
+
+    /* === 4. COMMAND GATE & TABS === */
+    main { flex: 1; padding: 16px 18px; max-width: 1380px; width: 100%; margin: 0 auto; }
+    .cmd-grid { display: grid; grid-template-columns: 310px 1fr; gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    @media (max-width: 900px) { .cmd-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px;
+    }
+    .card-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+
+    /* CLICKABLE INDIA MAP */
+    .india-map-wrap {
+      position: relative; width: 100%; border-radius: 8px; overflow: hidden;
+      border: 1px solid var(--border); background: #0a0f14;
+    }
+    .india-map-wrap img { width: 100%; display: block; height: auto; }
+    .map-pin {
+      position: absolute; transform: translate(-50%, -50%);
+      padding: 3px 6px; border-radius: 999px; font-size: 9px; font-weight: 900;
+      border: 1.5px solid #fff; cursor: pointer; white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,.85);
+    }
+    .pin-red { background: var(--red); color: #fff; }
+    .pin-yellow { background: var(--amber); color: #05070a; }
+    .pin-orange { background: var(--orange); color: #fff; }
+
+    .pkt-item {
+      padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2);
+      cursor: pointer; margin-bottom: 8px;
+    }
+    .pkt-item.selected { border-color: var(--lime); background: rgba(183,243,75,.06); }
+    .pkt-id { font-family: ui-monospace, monospace; font-weight: 900; font-size: 12px; }
+
+    .tag { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 900; text-transform: uppercase; margin-left: 6px; }
+    .tag-yellow { background: var(--amber); color: #05070a; }
+    .tag-red { background: var(--red); color: #fff; }
+    .tag-green { background: #166534; color: #bbf7d0; }
+    .agent-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+    @media (max-width: 700px) { .agent-grid { grid-template-columns: 1fr 1fr; } }
+    .agent-box {
+      padding: 10px; border-radius: 8px; border: 1px solid #1f3a29; background: #0c1712; font-size: 11px;
+    }
+    .agent-box strong { display: block; color: #fff; margin-bottom: 3px; }
+    .agent-box span { color: #86efac; font-size: 10px; }
+
+    .ev-box {
+      padding: 11px 12px; border-radius: 8px; border-left: 3px solid var(--lime);
+      background: var(--panel-2); margin-bottom: 8px; font-size: 12px;
+    }
+    .ev-box.unverified { border-left-color: var(--amber); }
+
+    .sms-preview {
+      font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.5;
+      background: #06090d; border: 1px dashed var(--lime); border-radius: 8px;
+      padding: 12px; color: #ecfccb; margin: 10px 0; white-space: pre-wrap;
+    }
+
+    .request-box {
+      border: 1.5px solid var(--lime); border-radius: 12px; padding: 18px;
+      background: linear-gradient(180deg, rgba(183,243,75,.05), #070a0e);
+      margin-top: 14px;
+    }
+
+    footer {
+      padding: 12px 18px; border-top: 1px solid var(--border); background: #05070a;
+      display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted);
+    }
+    footer a { color: #cbd5e1; cursor: pointer; text-decoration: underline; margin-left: 10px; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 9500;
+      padding: 10px 16px; border-radius: 8px; background: #111720; border: 1px solid var(--lime);
+      color: #fff; font-size: 12px; font-weight: 800; box-shadow: 0 10px 30px rgba(0,0,0,.7);
+    }
+  </style>
+</head>
+<body>
+
+<!-- === 1. OPENING SPLASH SCREEN === -->
+<div id="splash" role="status" aria-live="polite">
+  <div class="splash-logo-wrap">
+    <img src="file:///C:/Users/tirth/Downloads/WhatsApp%20Image%202026-12-21%20at%2016.21.32.jpeg" alt="Alertify Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+    <svg style="display:none;width:72px;height:72px" viewBox="0 0 24 24" fill="none" stroke="#b7f34b" stroke-width="2"><path d="M12 2L3 6v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V6l-9-4z"/><path d="M13 7l-4 6h3l-1 4 4-6h-3l1-4z" fill="#b7f34b"/></svg>
+  </div>
+  <div class="splash-title">ALERTIFY</div>
+  <div class="splash-sub">SafeSOS Command Console</div>
+  <div class="cyl-wrap"><div class="cyl-fill" id="cyl-fill"></div></div>
+  <div class="splash-pct" id="splash-pct">0%</div>
+</div>
+
+<!-- === 2. LOGIN SCREEN === -->
+<div id="login-screen" style="display:none">
+  <div class="login-card">
+    <div class="login-brand">
+      <img src="file:///C:/Users/tirth/Downloads/WhatsApp%20Image%202026-12-21%20at%2016.21.32.jpeg" alt="Alertify Logo" onerror="this.style.display='none'" />
+      <div>
+        <div style="font-size:20px;font-weight:900;letter-spacing:.1em">ALERTIFY</div>
+        <div style="font-size:11px;color:var(--muted)">SafeSOS · Coordinator & Citizen Access</div>
+      </div>
+    </div>
+    <div class="role-tabs">
+      <button type="button" class="role-btn active" id="role-admin">Admin Coordinator</button>
+      <button type="button" class="role-btn" id="role-citizen">Citizen Portal</button>
+    </div>
+    <label id="lbl-user">Coordinator ID / Email</label>
+    <input id="login-user" type="text" value="admin@alertify.in" />
+    <label>Passcode</label>
+    <input id="login-pass" type="password" value="alertify123" />
+    <button type="button" class="btn-lime-solid" id="btn-login">Sign in to Alertify</button>
+    <div class="login-hint">Demo Admin: <code>admin@alertify.in</code> / <code>alertify123</code></div>
+  </div>
+</div>
+
+<!-- === 3. MAIN APP SHELL === -->
+<div id="app-shell">
+  <header class="topbar">
+    <button type="button" class="brand-btn" id="btn-brand">
+      <img src="file:///C:/Users/tirth/Downloads/WhatsApp%20Image%202026-12-21%20at%2016.21.32.jpeg" alt="Alertify Logo" onerror="this.style.display='none'" />
+      ALERTIFY <span class="dot-live"></span>
+    </button>
+    <select class="ward-select" id="ward-select">
+      <option>Jalgaon Rural / Dhule Sector 4</option>
+      <option>Malad East / Milan Subway Corridor</option>
+      <option>Anand Vihar / East Delhi</option>
+      <option>Nashik Central / Panchavati</option>
+    </select>
+    <button type="button" class="pill-outline" id="btn-outside">Outside pilot area?</button>
+    <div class="net-pills" id="net-pills"></div>
+    <div class="outbox-pill" id="outbox-pill">Outbox Pending: 0</div>
+  </header>
+
+  <nav class="subnav">
+    <div class="subtabs" id="subtabs"></div>
+    <div class="lang-bar" id="lang-bar"></div>
+  </nav>
+
+  <main id="main-view"></main>
+
+  <footer>
+    <span>Alertify SafeSOS · Admin & Citizen Console</span>
+    <div>
+      <a id="ftr-admin">Admin Console</a>
+      <a id="ftr-logout">Sign out</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'alertify_v1';
+  const LOGO_SRC = 'file:///C:/Users/tirth/Downloads/WhatsApp%20Image%202026-12-21%20at%2016.21.32.jpeg';
+  const MAP_SRC  = 'file:///C:/Users/tirth/Downloads/WhatsApp%20Image%202026-12-21%20at%2016.17.46%20(1).jpeg';
+
+  const I18N = {
+    EN: {
+      t_cmd: 'Command Gate', t_cit: 'Citizen Action Card', t_sms: 'SMS & Relay', t_lab: 'Scenario Lab',
+      map_lbl: 'PILOT WARD MAP', map_sub: '4 wards · clickable', active_lbl: 'ACTIVE PACKETS',
+      rerun: 'Re-run Agents', ev_title: 'Evidence Sources', conf_title: 'VerifyAgent Confidence',
+      outside_title: 'Outside Our 4 Pilot Wards? Request Service for Your Area',
+      outside_sub: 'Alertify verifies alerts ward by ward. Tell us where you need coverage so we can count demand.',
+      area_lbl: 'Area / City / Ward / PIN Code', risk_lbl: 'Risk Type',
+      req_btn: 'Request service & show safety guidance',
+      q_hdr: 'Quick Need / Info', q_sub: 'Instant guidance — no waiting for coordinator.',
+      q1: 'Tanker / water timing', q2: 'Heat & AQI advisories', q3: 'Flood safety basics', q4: 'Nearest official helpline',
+      approve: 'Approve & Dispatch', escalate: 'Escalate Tier 3'
+    },
+    HI: {
+      t_cmd: 'कमांड गेट', t_cit: 'नागरिक एक्शन कार्ड', t_sms: 'SMS व रिले', t_lab: 'सिनेरियो लैब',
+      map_lbl: 'पायलट वार्ड मैप', map_sub: '4 वार्ड · क्लिक करने योग्य', active_lbl: 'सक्रिय पैकेट',
+      rerun: 'एजेंट फिर चलाएं', ev_title: 'साक्ष्य स्रोत', conf_title: 'VerifyAgent विश्वास स्तर',
+      outside_title: 'हमारे 4 पायलट वार्ड के बाहर? अपने क्षेत्र के लिए सेवा का अनुरोध करें',
+      outside_sub: 'अलर्टिफाई वार्ड-दर-वार्ड अलर्ट सत्यापित करता है। मांग गिनने के लिए अपना क्षेत्र बताएं।',
+      area_lbl: 'क्षेत्र / शहर / वार्ड / पिन कोड', risk_lbl: 'जोखिम का प्रकार',
+      req_btn: 'सेवा का अनुरोध करें और सुरक्षा मार्गदर्शन देखें',
+      q_hdr: 'त्वरित ज़रूरत / जानकारी', q_sub: 'तुरंत सुझाव — समन्वयक का इंतज़ार नहीं।',
+      q1: 'टैंकर / पानी का समय', q2: 'गर्मी व AQI सावधानियां', q3: 'बाढ़ सुरक्षा की मूल बातें', q4: 'निकटतम आधिकारिक हेल्पलाइन',
+      approve: 'मंजूर करें व भेजें', escalate: 'टियर 3 एस्केलेट करें'
+    },
+    MR: {
+      t_cmd: 'कमांड गेट', t_cit: 'नागरिक अॅक्शन कार्ड', t_sms: 'SMS व रिले', t_lab: 'सिनेरियो लॅब',
+      map_lbl: 'पायलट वॉर्ड नकाशा', map_sub: '4 वॉर्ड · क्लिक करण्यायोग्य', active_lbl: 'सक्रिय पॅकेट्स',
+      rerun: 'एजंट पुन्हा चालवा', ev_title: 'पुरावा स्रोत', conf_title: 'VerifyAgent विश्वासार्हता',
+      outside_title: 'आमच्या 4 पायलट वॉर्डच्या बाहेर? आपल्या भागासाठी सेवेची विनंती करा',
+      outside_sub: 'अलर्टिफाय वॉर्डनुसार अलर्ट पडताळतो. मागणी मोजण्यासाठी तुमचा भाग कळवा.',
+      area_lbl: 'भाग / शहर / वॉर्ड / पिन कोड', risk_lbl: 'धोक्याचा प्रकार',
+      req_btn: 'सेवेची विनंती करा आणि सुरक्षा मार्गदर्शन पहा',
+      q_hdr: 'तात्काळ गरज / माहिती', q_sub: 'लगेच मार्गदर्शन — समन्वयकाची वाट न पाहता.',
+      q1: 'टँकर / पाण्याची वेळ', q2: 'उष्णता व AQI सूचना', q3: 'पूर सुरक्षा माहिती', q4: 'जवळील अधिकृत हेल्पलाइन',
+      approve: 'मंजूर करा व पाठवा', escalate: 'टियर 3 एस्केलेट करा'
+    }
+  };
+
+  const DEFAULT_PACKETS = [
+    {
+      id: 'ALT-NMH-3015', color: 'YELLOW', badge: 'AUTO-ASSIST · NO DELAY', ward: 'Jalgaon Rural / Dhule Sector 4',
+      summary: 'Municipal tanker moved from 7 AM to 4 PM because borehole levels dropped; 3 ward reports match.',
+      conf: 79, status: 'auto_assist', issued: '15:34:27 IST', expires: '21:46:27 IST',
+      ev1: 'Jalgaon Zilla Parishad notice: Sector 4 tanker now 4:00 PM daily; borehole level down.',
+      ev2: '3 ward residents report the 7 AM tanker did not arrive; told to come at 4 PM.'
+    },
+    {
+      id: 'ALT-MUM-1042', color: 'RED', badge: 'HUMAN GATE · TIER 3', ward: 'Malad East / Milan Subway Corridor',
+      summary: 'Heavy waterlogging near Milan Subway underpass; commuter bus stalled, diversion requested.',
+      conf: 91, status: 'pending', issued: '16:10:12 IST', expires: '22:10:12 IST',
+      ev1: 'BMC Ward P/North sensor alert: 1.4 ft water accumulation logged.',
+      ev2: '2 citizens uploaded distress SMS pings from Malad East approach road.'
+    },
+    {
+      id: 'ALT-DEL-2088', color: 'ORANGE', badge: 'CO-PILOT · TIER 2', ward: 'Anand Vihar / East Delhi',
+      summary: 'Severe AQI spike (>420) flagged near ISBT corridor; advisory push queued for verification.',
+      conf: 84, status: 'pending', issued: '15:52:08 IST', expires: '23:59:00 IST',
+      ev1: 'CPCB station feed indicates PM2.5 critical threshold crossed.',
+      ev2: '1 local school coordinator requested mask advisory broadcast.'
+    }
+  ];
+
+  function loadState() {
+    try {
+      const r = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (r && Array.isArray(r.packets)) {
+        r.outbox = Array.isArray(r.outbox) ? r.outbox : [];
+        r.coverage_requests = Array.isArray(r.coverage_requests) ? r.coverage_requests : [];
+        return r;
+      }
+    } catch (e) {}
+    return { tab: 'cmd', lang: 'EN', net: 'Online 4G', selected: 'ALT-NMH-3015', role: 'admin', packets: DEFAULT_PACKETS, coverage_requests: [], outbox: [] };
+  }
+  let S = loadState();
+  function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {} }
+  function t(k) { return (I18N[S.lang] && I18N[S.lang][k]) || I18N.EN[k] || k; }
+  function toast(m) {
+    const d = document.createElement('div'); d.className = 'toast'; d.textContent = m;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 2500);
+  }
+
+  function renderTopControls() {
+    const nets = ['Online 4G', '2G Lite', 'Offline'];
+    document.getElementById('net-pills').innerHTML = nets.map(n =>
+      `<button type="button" class="net-pill ${S.net === n ? 'active' : ''}" data-net="${n}">${n}</button>`
+    ).join('');
+    document.querySelectorAll('[data-net]').forEach(b => b.onclick = () => {
+      S.net = b.dataset.net; save(); toast('Network: ' + S.net); render();
+    });
+    document.getElementById('outbox-pill').textContent = `Outbox Pending: ${S.outbox.length}`;
+
+    const tabs = [
+      { id: 'cmd', label: t('t_cmd'), cnt: S.packets.length },
+      { id: 'cit', label: t('t_cit'), cnt: S.coverage_requests.length || 1 },
+      { id: 'sms', label: t('t_sms'), cnt: S.outbox.length },
+      { id: 'lab', label: t('t_lab'), cnt: 0 }
+    ];
+    document.getElementById('subtabs').innerHTML = tabs.map(tb =>
+      `<button type="button" class="subtab ${S.tab === tb.id ? 'active' : ''}" data-tab="${tb.id}">${tb.label}${tb.cnt ? ` <span class="cnt-badge">${tb.cnt}</span>` : ''}</button>`
+    ).join('');
+    document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; save(); render(); });
+
+    document.getElementById('lang-bar').innerHTML = ['EN', 'HI', 'MR'].map(l =>
+      `<button type="button" class="lang-btn ${S.lang === l ? 'active' : ''}" data-lang="${l}">${l}</button>`
+    ).join('');
+    document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { S.lang = b.dataset.lang; save(); render(); });
+  }
+
+  function renderCmd() {
+    const sel = S.packets.find(p => p.id === S.selected) || S.packets[0];
+    const pktList = S.packets.map(p => `
+      <div class="pkt-item ${p.id === sel.id ? 'selected' : ''}" data-sel="${p.id}">
+        <div class="pkt-id">${p.id} <span class="tag ${p.color === 'RED' ? 'tag-red' : 'tag-yellow'}">${p.status}</span></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px">${p.ward}</div>
+      </div>`).join('');
+
+    return `
+      <div class="cmd-grid">
+        <div>
+          <div class="card">
+            <div class="card-hdr"><span>${t('map_lbl')}</span><span>${t('map_sub')}</span></div>
+            <div class="india-map-wrap">
+              <img src="${MAP_SRC}" alt="India Pilot Ward Map" onerror="this.style.display='none';document.getElementById('svg-ind-fb').style.display='block';" />
+              <svg id="svg-ind-fb" style="display:none;width:100%" viewBox="0 0 320 340"><path d="M140 16 L175 28 L205 70 L255 110 L270 155 L220 220 L165 320 L125 255 L85 180 L45 140 L95 85 Z" fill="#131b24" stroke="#b7f34b" stroke-width="2"/></svg>
+              <button type="button" class="map-pin pin-orange" style="top:24%;left:41%" data-pin="ALT-DEL-2088">Anand Vihar</button>
+              <button type="button" class="map-pin pin-yellow" style="top:54%;left:32%" data-pin="ALT-NMH-3015">Jalgaon</button>
+              <button type="button" class="map-pin pin-red" style="top:60%;left:26%" data-pin="ALT-MUM-1042">Malad E</button>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:8px">Expansion demand: ${S.coverage_requests.length} area request(s)</div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span>${t('active_lbl')}</span><span>${S.packets.length}</span></div>
+            ${pktList}
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+              <div>
+                <div style="font-size:18px;font-weight:900">${sel.id}
+                  <span class="tag ${sel.color === 'RED' ? 'tag-red' : 'tag-yellow'}">${sel.color}</span>
+                  <span class="tag tag-green">${sel.badge}</span>
+                </div>
+                <div style="font-size:11px;color:var(--muted);margin-top:4px">${sel.ward} · issued ${sel.issued} · expires ${sel.expires}</div>
+              </div>
+              <button type="button" class="pill-outline" style="background:var(--lime);color:#05070a;border-color:var(--lime)" id="btn-rerun">${t('rerun')}</button>
+            </div>
+            <p style="font-size:13px;margin-top:12px;line-height:1.5">${sel.summary}</p>
+            <div class="agent-grid">
+              <div class="agent-box"><strong>1. IngestAgent</strong><span>done 15:46:27</span></div>
+              <div class="agent-box"><strong>2. VerifyAgent</strong><span>done 15:46:27</span></div>
+              <div class="agent-box"><strong>3. ActionAgent</strong><span>done 15:46:27</span></div>
+              <div class="agent-box"><strong>4. CompressAgent</strong><span>done 15:46:27</span></div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+              <button type="button" class="pill-outline" style="background:var(--lime);color:#05070a;border:none" id="btn-approve">${t('approve')}</button>
+              <button type="button" class="pill-outline" style="border-color:var(--red);color:#fca5a5" id="btn-escalate">${t('escalate')}</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span>${t('ev_title')}</span></div>
+            <div class="ev-box"><strong>MUNICIPAL</strong> <span class="tag tag-green">verified_official</span><div style="margin-top:4px;color:#cbd5e1">${sel.ev1}</div></div>
+            <div class="ev-box unverified"><strong>CROWD_REPORT</strong> <span class="tag tag-yellow">verified_official: false</span><div style="margin-top:4px;color:#cbd5e1">${sel.ev2}</div></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span>${t('conf_title')}</span></div>
+            <div style="font-size:24px;font-weight:900;color:var(--amber)">${sel.conf}/100 <span class="tag tag-green">VERIFIED</span></div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderCitizen() {
+    const reqRows = S.coverage_requests.map(r => `<div class="ev-box"><strong>${r.area}</strong> · ${r.risk} <span class="tag tag-green">Saved to Coordinator</span><div style="font-size:11px;color:var(--muted)">${r.time}</div></div>`).join('');
+    return `
+      <div class="card">
+        <div style="font-size:16px;font-weight:900">${t('q_hdr')}</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:12px">${t('q_sub')}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">
+          <button type="button" class="pill-outline">${t('q1')}</button>
+          <button type="button" class="pill-outline">${t('q2')}</button>
+          <button type="button" class="pill-outline">${t('q3')}</button>
+          <button type="button" class="pill-outline">${t('q4')}</button>
+        </div>
+      </div>
+      <div class="request-box">
+        <div style="font-size:16px;font-weight:900">${t('outside_title')}</div>
+        <div style="font-size:12px;color:var(--muted);margin:4px 0 12px">${t('outside_sub')}</div>
+        <label>${t('area_lbl')}</label>
+        <input id="req-area" placeholder="e.g. Kothrud, Pune 411038" />
+        <label>${t('risk_lbl')}</label>
+        <select id="req-risk"><option>Flood / Waterlogging</option><option>Heat / AQI</option><option>Water / Tanker Delay</option><option>Fire / Structural</option></select>
+        <button type="button" class="btn-lime-solid" style="max-width:290px" id="btn-req-save">${t('req_btn')}</button>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card-hdr"><span>Saved Coordinator Reports (Live)</span><span>${S.coverage_requests.length}</span></div>
+        ${reqRows || '<div style="font-size:12px;color:var(--muted)">No new reports submitted yet. Submit one above to see it live.</div>'}
+      </div>`;
+  }
+
+  function renderSms() {
+    const sel = S.packets.find(p => p.id === S.selected) || S.packets[0];
+    const smsText = `[ALERTIFY:${sel.id}] ${sel.color} | ${sel.ward.slice(0,22)} | ${sel.summary.slice(0,72)}... Call 112 if urgent.`.slice(0, 160);
+    const outboxHtml = S.outbox.map(o => `<div class="ev-box"><strong>${o.id}</strong> · ${o.time} <span class="tag tag-yellow">${o.mode}</span><div style="margin-top:4px;font-family:ui-monospace,monospace;font-size:11px;color:#cbd5e1">${o.text}</div></div>`).join('');
+
+    return `
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hdr"><span>CompressAgent · 160-Char SMS Payload</span><span>${smsText.length}/160 chars</span></div>
+          <div class="sms-preview">${smsText}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="pill-outline" style="background:var(--lime);color:#05070a;border:none" id="btn-queue-sms">Queue SMS to Relay Outbox</button>
+            <button type="button" class="pill-outline" id="btn-flush-sms">Flush Outbox (${S.outbox.length})</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span>Relay Status & Offline Sync</span><span>${S.net}</span></div>
+          <div class="ev-box"><strong>Primary Gateway:</strong> BMC / NDMA Cell Broadcast Simulator<div style="color:var(--muted);font-size:11px;margin-top:3px">Active mode: ${S.net}</div></div>
+          <div class="ev-box unverified"><strong>Fallback Mesh:</strong> 2G SMS / Offline LocalStorage Queue<div style="color:var(--muted);font-size:11px;margin-top:3px">Stored key: <code>alertify_v1</code></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span>Queued SMS Outbox</span><span>${S.outbox.length}</span></div>
+        ${outboxHtml || '<div style="font-size:12px;color:var(--muted)">Outbox is empty. Click "Queue SMS to Relay Outbox" to simulate an offline/2G dispatch.</div>'}
+      </div>`;
+  }
+
+  function renderLab() {
+    return `
+      <div class="card">
+        <div class="card-hdr"><span>Scenario Lab · Live Hackathon Stress Tests</span><span>4 presets</span></div>
+        <div class="grid-2">
+          <div class="ev-box">
+            <strong>1. Flash Flood — Malad East</strong>
+            <div style="font-size:11px;color:var(--muted);margin:4px 0 8px">Triggers Tier 3 RED packet with human-gate lock.</div>
+            <button type="button" class="pill-outline" style="background:var(--red);border:none" data-scen="flood">Inject Flood Packet</button>
+          </div>
+          <div class="ev-box unverified">
+            <strong>2. Extreme Heatwave — Anand Vihar</strong>
+            <div style="font-size:11px;color:var(--muted);margin:4px 0 8px">Triggers Tier 2 ORANGE advisory requiring co-pilot signoff.</div>
+            <button type="button" class="pill-outline" style="background:var(--amber);color:#05070a;border:none" data-scen="heat">Inject Heat Packet</button>
+          </div>
+          <div class="ev-box">
+            <strong>3. Water Tanker Delay — Jalgaon</strong>
+            <div style="font-size:11px;color:var(--muted);margin:4px 0 8px">Triggers Tier 1 YELLOW auto-assist packet with zero delay.</div>
+            <button type="button" class="pill-outline" style="background:var(--lime);color:#05070a;border:none" data-scen="water">Inject Tanker Packet</button>
+          </div>
+          <div class="ev-box unverified">
+            <strong>4. Reset Demo State</strong>
+            <div style="font-size:11px;color:var(--muted);margin:4px 0 8px">Restores the 3 clean pilot packets and clears test outbox.</div>
+            <button type="button" class="pill-outline" data-scen="reset">Reset to Clean Demo</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function render() {
+    renderTopControls();
+    const mv = document.getElementById('main-view');
+    if (S.tab === 'cmd') mv.innerHTML = renderCmd();
+    else if (S.tab === 'cit') mv.innerHTML = renderCitizen();
+    else if (S.tab === 'sms') mv.innerHTML = renderSms();
+    else mv.innerHTML = renderLab();
+
+    document.querySelectorAll('[data-sel]').forEach(el => el.onclick = () => { S.selected = el.dataset.sel; save(); render(); });
+    document.querySelectorAll('[data-pin]').forEach(el => el.onclick = () => { S.selected = el.dataset.pin; save(); toast('Selected ' + el.dataset.pin); render(); });
+    const rr = document.getElementById('btn-rerun'); if (rr) rr.onclick = () => toast('Re-ran all 4 AI Agents!');
+    const ap = document.getElementById('btn-approve'); if (ap) ap.onclick = () => {
+      const p = S.packets.find(x => x.id === S.selected); if (p) { p.status = 'approved'; save(); toast('Approved & dispatched ' + p.id); render(); }
+    };
+    const es = document.getElementById('btn-escalate'); if (es) es.onclick = () => {
+      const p = S.packets.find(x => x.id === S.selected); if (p) { p.status = 'escalated'; save(); toast('Escalated ' + p.id); render(); }
+    };
+
+    const reqBtn = document.getElementById('btn-req-save'); if (reqBtn) reqBtn.onclick = () => {
+      const area = (document.getElementById('req-area').value || '').trim();
+      const risk = document.getElementById('req-risk').value;
+      if (!area) { toast('Enter an area first!'); return; }
+      S.coverage_requests.unshift({ area, risk, time: new Date().toLocaleTimeString() });
+      S.packets.unshift({
+        id: 'ALT-REQ-' + Math.floor(1000 + Math.random()*9000), color: 'YELLOW', badge: 'NEW REPORT',
+        ward: area, summary: `Citizen submitted report: ${risk} in ${area}`, conf: 72, status: 'pending',
+        issued: new Date().toLocaleTimeString() + ' IST', expires: '23:59:00 IST',
+        ev1: 'Queued directly into Coordinator live inbox.', ev2: `Source: Citizen Portal (${S.lang})`
+      });
+      save(); toast('Saved live to Coordinator Command Gate!'); render();
+    };
+
+    const qSms = document.getElementById('btn-queue-sms'); if (qSms) qSms.onclick = () => {
+      const sel = S.packets.find(p => p.id === S.selected) || S.packets[0];
+      S.outbox.unshift({
+        id: sel.id, mode: S.net, time: new Date().toLocaleTimeString(),
+        text: `[ALERTIFY:${sel.id}] ${sel.color} | ${sel.ward.slice(0,22)} | ${sel.summary.slice(0,65)}...`
+      });
+      save(); toast('Queued SMS to relay outbox!'); render();
+    };
+    const fSms = document.getElementById('btn-flush-sms'); if (fSms) fSms.onclick = () => {
+      if (!S.outbox.length) { toast('Outbox already empty'); return; }
+      S.outbox = []; save(); toast('Flushed all queued SMS packets!'); render();
+    };
+
+    document.querySelectorAll('[data-scen]').forEach(btn => btn.onclick = () => {
+      const sc = btn.dataset.scen;
+      if (sc === 'reset') {
+        S.packets = JSON.parse(JSON.stringify(DEFAULT_PACKETS));
+        S.outbox = []; S.coverage_requests = []; S.selected = 'ALT-NMH-3015';
+        save(); toast('Demo reset complete!'); S.tab = 'cmd'; render(); return;
+      }
+      const map = {
+        flood: { id: 'ALT-SIM-' + Math.floor(1000+Math.random()*9000), color: 'RED', badge: 'HUMAN GATE · TIER 3', ward: 'Malad East / Milan Subway Corridor', summary: 'Simulated flash flood alert: 2.1 ft waterlogging near underpass.', conf: 94, status: 'pending', ev1: 'IMD Heavy Rain Red Alert.', ev2: '4 citizen pings verified.' },
+        heat:  { id: 'ALT-SIM-' + Math.floor(1000+Math.random()*9000), color: 'ORANGE', badge: 'CO-PILOT · TIER 2', ward: 'Anand Vihar / East Delhi', summary: 'Simulated heatwave advisory: 46°C peak index flagged.', conf: 82, status: 'pending', ev1: 'NDMA heat alert bulletin.', ev2: '2 clinic reports logged.' },
+        water: { id: 'ALT-SIM-' + Math.floor(1000+Math.random()*9000), color: 'YELLOW', badge: 'AUTO-ASSIST · NO DELAY', ward: 'Jalgaon Rural / Dhule Sector 4', summary: 'Simulated tanker schedule update pushed automatically.', conf: 78, status: 'auto_assist', ev1: 'Zilla Parishad notice.', ev2: '3 matching resident pings.' }
+      };
+      const np = Object.assign({ issued: new Date().toLocaleTimeString() + ' IST', expires: '23:59:00 IST' }, map[sc]);
+      S.packets.unshift(np); S.selected = np.id; S.tab = 'cmd'; save(); toast('Injected ' + np.id); render();
+    });
+  }
+
+  document.getElementById('role-admin').onclick = () => {
+    document.getElementById('role-admin').classList.add('active');
+    document.getElementById('role-citizen').classList.remove('active');
+    document.getElementById('login-user').value = 'admin@alertify.in';
+  };
+  document.getElementById('role-citizen').onclick = () => {
+    document.getElementById('role-citizen').classList.add('active');
+    document.getElementById('role-admin').classList.remove('active');
+    document.getElementById('login-user').value = 'citizen@alertify.in';
+  };
+  document.getElementById('btn-login').onclick = () => {
+    const isAdmin = document.getElementById('role-admin').classList.contains('active');
+    S.tab = isAdmin ? 'cmd' : 'cit';
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-shell').style.display = 'flex';
+    render();
+  };
+  document.getElementById('btn-outside').onclick = () => { S.tab = 'cit'; render(); };
+  document.getElementById('ftr-admin').onclick = () => { S.tab = 'cmd'; render(); };
+  document.getElementById('ftr-logout').onclick = () => {
+    document.getElementById('app-shell').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+  };
+  document.getElementById('btn-brand').onclick = () => { S.tab = 'cmd'; render(); };
+
+  // Splash Screen 0% -> 100% (3.2s) + Soft Chime -> Opens LOGIN SCREEN
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) {
+      const ctx = new AC(), now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(220, now); o.frequency.exponentialRampToValueAtTime(440, now + .8);
+      g.gain.setValueAtTime(.001, now); g.gain.linearRampToValueAtTime(.04, now + .15); g.gain.exponentialRampToValueAtTime(.001, now + 1);
+      o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 1.05);
+    }
+  } catch (e) {}
+
+  let pct = 0;
+  const fill = document.getElementById('cyl-fill'), pctEl = document.getElementById('splash-pct'), sp = document.getElementById('splash');
+  const tm = setInterval(() => {
+    pct++; fill.style.width = pct + '%'; pctEl.textContent = pct + '%';
+    if (pct >= 100) {
+      clearInterval(tm);
+      setTimeout(() => {
+        sp.classList.add('done');
+        document.getElementById('login-screen').style.display = 'flex';
+        setTimeout(() => sp.remove(), 450);
+      }, 180);
+    }
+  }, 32);
+})();
+</script>
+</body>
+</html>
